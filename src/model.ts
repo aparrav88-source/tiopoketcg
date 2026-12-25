@@ -6,7 +6,7 @@ export type SetInfo={id:string;name:string;cardCount?:{official:number;total:num
 export type TCGPrice={marketPrice?:number;lowPrice?:number;highPrice?:number;productId?:number};
 export type Pricing={tcgplayer?:({unit:string;updated:string}&Record<string,unknown>)|null;cardmarket?:({unit:string;updated:string;idProduct:number}&Record<string,unknown>)|null};
 export type JapaneseListing={productId:number;name:string;printing:string;market:number|null;low:number|null;high:number|null;date:string};
-export type Card=Brief&{japanListings?:JapaneseListing[];set:SetInfo;illustrator?:string;rarity?:string;variants?:Record<string,boolean>;variants_detailed?:{type:string;foil?:string;stamp?:string[];variantId:string;pricing?:Pricing}[];pricing?:Pricing;dexId?:number[]};
+export type Card=Brief&{japanListings?:JapaneseListing[];set:SetInfo;illustrator?:string;rarity?:string;variants?:Record<string,boolean>;variants_detailed?:{type:string;foil?:string;stamp?:string[];variantId:string;pricing?:Pricing;thirdParty?:{tcgplayer?:number}}[];pricing?:Pricing;dexId?:number[]};
 export type Result=Brief&{lang:Lang;set?:SetInfo;sample?:boolean};
 export type Price={id:string;currency:Currency;value:number;source:string;url:string;date:string;language:Lang|'unknown';label:string;variant:string;low?:number;high?:number};
 export type CartItem={key:string;name:string;cardId:string;image?:string;lang:Lang;variant:string;variantLabel?:string;price:Price;quantity:number};
@@ -59,11 +59,12 @@ export function variants(card:Card){
  const extra=(card.variants_detailed||[]).filter(x=>x.foil||x.stamp?.length&&base.length>1).map(x=>'detail:'+x.variantId);
  return [...base,...extra].length?[...base,...extra]:['unknown'];
 }
+export const canonicalType=(x:string)=>({'básico':'normal','basico':'normal','reversa':'reverse','reverso':'reverse','holográfica':'holo','holofoil':'holo'} as Record<string,string>)[x.toLowerCase()]||x.toLowerCase();
 export function variantLabel(card:Card,v:string){
  const listing=card.japanListings?.find(x=>listingId(x)===v);
  if(listing){const label=japaneseListingLabel(listing);return card.japanListings!.filter(x=>japaneseListingLabel(x)===label).length>1?label+' · '+listing.productId:label;}
  const d=card.variants_detailed?.find(x=>'detail:'+x.variantId===v);
- return d?[variantNames[d.type]||d.type,d.foil==='pokeball'?'Poké Ball':d.foil==='masterball'?'Master Ball':d.foil,d.stamp?.join(', ')].filter(Boolean).join(' · '):variantNames[v]||v;
+ return d?[variantNames[canonicalType(d.type)]||d.type,d.foil?.toLowerCase()==='pokeball'?'Poké Ball':d.foil?.toLowerCase()==='masterball'?'Master Ball':d.foil?.toLowerCase(),d.stamp?.join(', ')].filter(Boolean).join(' · '):variantNames[v]||v;
 }
 export const variantNames:Record<string,string>={normal:'Normal',holo:'Holofoil',reverse:'Reverse Holo',firstEdition:'Primera edición',wPromo:'Promo',unknown:'Sin confirmar'};
 export function internationalPrices(card:Card,variant:string):Price[]{
@@ -73,9 +74,9 @@ export function internationalPrices(card:Card,variant:string):Price[]{
   return [{id:listingId(listing),currency:'USD',value:listing.market,source:'TCGplayer',url:'https://www.tcgplayer.com/product/'+listing.productId,date:listing.date,language:'ja',label:'Precio de mercado · '+japaneseListingLabel(listing)+' · catálogo Pokémon Japan · respaldo diario TCGCSV',variant,low:listing.low??undefined,high:listing.high??undefined}];
  }
  const out:Price[]=[]; const special=card.variants_detailed?.find(x=>'detail:'+x.variantId===variant);const p=special?special.pricing:card.pricing; if(!p) return out;
- const t=p.tcgplayer; const key=({normal:'normal',holo:'holofoil',reverse:'reverse-holofoil',firstEdition:'1st-edition',wPromo:'w-promo'} as Record<string,string>)[special?.type||variant];
+ const t=p.tcgplayer; const key=({normal:'normal',holo:'holofoil',reverse:'reverse-holofoil',firstEdition:'1st-edition',wPromo:'w-promo'} as Record<string,string>)[canonicalType(special?.type||variant)];
  const item=t&&key?t[key] as TCGPrice|undefined:undefined;
- if(t&&item&&typeof item.marketPrice==='number'&&Number.isFinite(item.marketPrice)&&item.marketPrice>0)out.push({id:'tcg-'+key,currency:'USD',value:item.marketPrice,source:'TCGplayer',url:item.productId?'https://www.tcgplayer.com/product/'+item.productId:'https://www.tcgplayer.com/',date:t.updated,language:'unknown',label:'Precio de mercado · idioma no confirmado · datos vía TCGdex',variant,low:item.lowPrice,high:item.highPrice});
+ if(t&&t.unit==='USD'&&item&&typeof item.marketPrice==='number'&&Number.isFinite(item.marketPrice)&&item.marketPrice>0)out.push({id:'tcg-'+key,currency:'USD',value:item.marketPrice,source:'TCGplayer',url:item.productId?'https://www.tcgplayer.com/product/'+item.productId:'https://www.tcgplayer.com/',date:t.updated,language:'unknown',label:'Precio de mercado · idioma no confirmado · datos vía TCGdex',variant,low:item.lowPrice,high:item.highPrice});
  return out;
 }
 export function addItem(cart:CartItem[],item:CartItem){return cart.some(x=>x.key===item.key)?cart.map(x=>x.key===item.key?{...x,quantity:x.quantity+1}:x):[...cart,item]}

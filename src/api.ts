@@ -1,3 +1,4 @@
+import {familyTargets,isFamilyMatch,type Print} from './comparison';
 import {aliases,normNumber,parseQuery,parseJapanListings,type Card,type Lang,type Result,type SetInfo} from './model';
 import snapshots from './snapshots.json';
 const API='https://api.tcgdex.net/v2';
@@ -85,4 +86,13 @@ export function related(card:Card,lang:Lang):Result[]{
  if(card.id==='30th-064'&&lang!=='ja')return [{...fixtures['ja:M6a-055'],lang:'ja'}];
  if(card.id==='M6a-055')return [{...fixtures['en:30th-064'],lang:'en'}];
  return [];
+}
+
+// Fetch every verified print in parallel; a missing translation never blocks the others.
+export async function printFamily(primary:Print):Promise<Print[]>{
+ const list=await Promise.allSettled(familyTargets(primary).map(async target=>{
+  const result={...await detail(target.lang,target.id),lang:target.lang};
+  return isFamilyMatch(primary,result,target.id)?result:null;
+ }));
+ return [primary,...list.flatMap(x=>x.status==='fulfilled'&&x.value?[x.value]:[])];
 }

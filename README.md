@@ -1,4 +1,4 @@
-# tiopoketcg — v0.1.4 Alpha
+# tiopoketcg — v0.1.5 Alpha
 
 Aplicación web estática React + TypeScript + Vite para identificar y valorizar cartas Pokémon TCG. Destino: repositorio público aparrav88-source/tiopoketcg. No requiere servidor propio.
 
@@ -9,7 +9,7 @@ Aplicación web estática React + TypeScript + Vite para identificar y valorizar
 3. Arrastra su contenido y confirma los cambios en la rama main; conserva las rutas.
 4. En Actions revisa que termine en verde. Abre https://aparrav88-source.github.io/tiopoketcg/
 
-No crees otro repositorio ni subas node_modules o dist. El ZIP incluye los cambios acumulados de la versión anterior para actualizar desde v0.1.1 o v0.1.2.
+No crees otro repositorio ni subas node_modules o dist. El ZIP v0.1.5 es una actualización sobre v0.1.4. No es necesario volver a configurar GitHub Pages ni el workflow existente.
 
 ## Uso y fuentes
 
@@ -37,7 +37,7 @@ No abrir index.html con doble clic. La cámara y los módulos requieren HTTP loc
 
 ## Verificación y limitaciones
 
-Ver docs/VALIDACION-v0.1.3.md. TCGdex y las imágenes del catálogo pertenecen a sus respectivos titulares. Proyecto independiente no afiliado con Pokémon, TCGmatch ni TCGplayer. El logo y las fotografías de prueba fueron aportados por el usuario. No se incluyen claves privadas.
+Ver docs/VALIDACION-v0.1.5.md. TCGdex y las imágenes del catálogo pertenecen a sus respectivos titulares. Proyecto independiente no afiliado con Pokémon, TCGmatch ni TCGplayer. El logo y las fotografías de prueba fueron aportados por el usuario. No se incluyen claves privadas.
 
 El tipo de cambio se actualiza cuando hay conexión; si falla se señala la tasa de respaldo. Se conservan datos reales del catálogo consultados el 25/12/2026 como respaldo, no como consulta en vivo.
 
@@ -61,3 +61,13 @@ Si GitHub omitió la carpeta .github al arrastrar, en el archivo anterior presio
 ### Prueba local y documentación
 
 `npm test`, `npm run build`. Consulta docs/VALIDACION-v0.1.4.md para los registros verificados y el procedimiento de prueba. Se puede ejecutar localmente una actualización con `node scripts/sync-jp-prices.mjs`; el script comprueba el timestamp del respaldo y reutiliza los datos de su caché. No repetir llamadas para el mismo respaldo diario.
+
+
+## v0.1.5 — ficha unificada
+
+- Se eliminan los selectores de idioma de impresión y mercado en la ficha; permanecen los idiomas del buscador para identificar el catálogo cuando se necesite. La variante es el único selector de consulta de precios. Si existe una sola variante, se selecciona automáticamente.
+- Una tabla muestra español, inglés y japonés en CLP. Se identifica fuente y fecha por fila; si existen referencias por español de Europa y Latinoamérica se mantienen por separado. No se combinan estadísticas de proveedores ni se inventan mínimos/máximos. TCGplayer se obtiene automáticamente desde los canales ya configurados; TCGmatch sigue siendo un registro manual opcional, ahora persistente por edición, idioma y acabado.
+- Las referencias TCGplayer cuyo idioma no esté confirmado aparecen en una fila independiente y no se repiten por traducción del catálogo. Se solicita confirmación antes de valorizarlas en el carrito.
+- Las impresiones occidentales se consultan en paralelo por el mismo ID de catálogo, validando número y edición. Las equivalencias japonesas entre numeraciones diferentes se limitan a las cuatro correspondencias revisadas: Alakazam 082/167 ↔ SV6 049/101, Mewtwo ex 064/128 ↔ M6a 055/103, Pikachu 025/165 (151/SV2a) y Pikachu 052/128 ↔ M6a 046/103. Otros pares no se deducen por nombre o número. Para los demás conjuntos, se muestran las impresiones que puedan identificarse sin inferencias. No se confunde Reverse Holo genérica con Poké Ball o Master Ball.
+- La imagen se comprueba antes de mostrarla. Si falta la imagen del catálogo se intenta el CDN de TCGplayer por ID de producto exacto, resolución alternativa, y cuando procede la imagen de una impresión relacionada confirmada con etiqueta explícita. Las imágenes genéricas no certifican idioma o acabado. Si no existe recurso válido se informa sin romper la ficha.
+- Se mantienen cámara/OCR, carga de imagen, carrito persistente, exportación CSV, PWA e infraestructura gratuita. No hay nuevos operadores de mercado.

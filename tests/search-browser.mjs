@@ -12,7 +12,7 @@ await p.route('https://api.tcgdex.net/v2/**',async route=>{
 });
 await p.goto(process.env.TEST_URL||'http://127.0.0.1:4173/');
 await p.locator('#query').fill('TWM EN 082/167');await p.getByRole('button',{name:'Buscar',exact:true}).click();await p.getByRole('button',{name:/Alakazam.*Twilight Masquerade/}).waitFor();
-await p.getByRole('button',{name:/Alakazam.*Twilight Masquerade/}).click();await p.getByRole('heading',{name:'Alakazam',exact:true}).waitFor();await p.getByRole('button',{name:'Reverse Holo',exact:true}).click();await p.getByText('US$0,32',{exact:true}).waitFor();
+await p.getByRole('button',{name:/Alakazam.*Twilight Masquerade/}).click();await p.getByRole('heading',{name:/Alakazam.*082\/167/}).waitFor();await p.getByRole('button',{name:'Reverse Holo',exact:true}).click();await p.getByRole('table').getByRole('rowheader',{name:/Idioma sin confirmar/}).waitFor();
 console.log('Búsqueda por código, ficha y variante: OK');
-await p.getByRole('button',{name:'Japonés',exact:true}).click();await p.getByRole('heading',{name:'フーディン',exact:true}).waitFor();console.log('Equivalente japonés: OK');
+await p.getByRole('button',{name:'Holofoil',exact:true}).click();await p.getByText(/Impresiones verificadas/).click();await p.getByText(/Japonés SV6-049/).waitFor();console.log('Equivalente japonés integrado: OK');
 await b.close();

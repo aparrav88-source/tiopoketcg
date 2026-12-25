@@ -62,3 +62,23 @@
 .jp-reference-note button{margin-top:8px}
 .rate-note>div{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:400px){.rate-note>div{grid-template-columns:repeat(2,minmax(0,1fr))}.jp-key button{padding:9px 8px}}
+
+/* v0.1.5 — consolidated market comparison */
+.visual-panel .image-source{display:block;text-align:center;font-size:11px;line-height:1.4;color:var(--muted);max-width:260px;margin-top:9px}
+.comparison-table th:first-child{width:38%}
+.comparison-table tbody th{vertical-align:middle}
+.quote-source,.quote-date,.quote-link{display:block;font-size:10px;font-weight:400;margin-top:4px;line-height:1.25}
+.quote-source{font-weight:650;color:var(--teal)}
+.quote-date{color:var(--muted)}
+.quote-link{color:var(--teal);text-decoration:underline}
+.quote-add{display:block;margin:5px 0 0 auto;border:1px solid #a8d5c9;border-radius:6px;padding:4px 7px;color:var(--teal);background:#edf7f2;font-size:11px;font-weight:650;line-height:1.2}
+.quote-add:disabled{opacity:.45}
+.manual-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.manual-values label{font-size:12px}
+.jp-manual .jp-link{margin-top:12px}
+@media(max-width:400px){.comparison-table th:first-child{width:37%}.comparison-table th,.comparison-table td{padding:10px 4px}.comparison-table th:first-child{padding-left:8px}.comparison-table .market-value{font-size:12px}.quote-add{font-size:10px;padding:4px}.manual-values{grid-template-columns:1fr}}
+.print-info{margin-top:12px;font-size:12px}
+.print-info summary{color:var(--teal);cursor:pointer}
+.print-info p{margin:7px 0 0}
+.quote-date{white-space:normal;overflow-wrap:normal}
+@media(max-width:720px){.visual-panel{padding:12px}.visual-panel .card-image{width:166px;height:232px}}
