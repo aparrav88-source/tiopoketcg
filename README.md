@@ -1,4 +1,4 @@
-# tiopoketcg — v0.1.0 Alpha
+# tiopoketcg — v0.1.1 Alpha
 
 Aplicación web estática React + TypeScript + Vite, enfocada en identificación y valorización de cartas Pokémon TCG. Diseñada para el repositorio público **aparrav88-source/tiopoketcg**, sin servidor propio ni API keys.
 
@@ -31,7 +31,7 @@ No abras index.html con doble clic: la cámara, módulos y service worker necesi
 ```bash
 git init
 git add .
-git commit -m "Initial tiopoketcg v0.1.0 Alpha"
+git commit -m "Initial tiopoketcg v0.1.1 Alpha"
 git branch -M main
 git remote add origin https://github.com/aparrav88-source/tiopoketcg.git
 git push -u origin main
@@ -49,14 +49,14 @@ Alternativa sin terminal: en un repositorio vacío, carga los archivos descompri
 - Corrige el código OCR si es necesario; confirma con Buscar. El numerador y denominador permiten filtrar colecciones, pero si hay coincidencias múltiples elige manualmente.
 - Selecciona impresión/idioma y variante. Para japonés, usa su código propio (ej. SV6 049/101). La relación entre Alakazam TWM 082/167 y SV6 049/101 fue verificada por catálogo (Pokédex, ilustrador y variante); no se generaliza a otros sets.
 - Elige mercado y una oferta/referencia compatible; los precios internacionales no desglosados por idioma requieren aceptación explícita.
-- Carrito: modifica cantidad, elimina y exporta CSV. Totales independientes por moneda; no hay conversión ni confusión entre precio chileno e internacional.
+- Carrito: modifica cantidad, elimina y exporta CSV. Total estimado en CLP, conservación de los valores originales y exportación de la tasa y fecha de conversión.
 - PWA: Chrome/Android → Instalar aplicación o Agregar a pantalla de inicio. Safari/iOS → Compartir → Añadir a pantalla de inicio. El shell se guarda al instalarse; catálogo actualizado requiere conexión. OCR se descarga desde el propio sitio y se almacena tras el primer uso; el carrito permanece en el navegador.
 
 ## Fuentes y límites
 
 TCGdex: https://tcgdex.dev/rest/cards y https://tcgdex.dev/reference/card — catálogo y precios agregados. Cobertura depende de datos disponibles. El motor permite buscar varias generaciones, pero no certifica cobertura completa ni todos los códigos impresos; aliases conocidos + IDs de set + numeración.
 
-La API fue consultada el 25/12/2026: EN sv06-082, EN 30th-064, ES sv06-082, ES 30th-064, ES-MX 30th-064, JA SV6-049. Precios TCGplayer/Cardmarket idénticos entre algunas versiones de idioma: se presentan explícitamente sin idioma confirmado. Cardmarket agregado no se atribuye a variantes cuando hay varias posibles. No se deriva un valor local desde USD/EUR. Las referencias CLP son snapshots manuales de ofertas de tiendas, no cotizaciones en tiempo real.
+La API fue consultada el 25/12/2026: EN sv06-082, EN 30th-064, ES sv06-082, ES 30th-064, ES-MX 30th-064, JA SV6-049. Precios TCGplayer/Cardmarket idénticos entre algunas versiones de idioma: se presentan explícitamente sin idioma confirmado. Cardmarket agregado no se atribuye a variantes cuando hay varias posibles. Los precios USD/EUR se convierten en CLP como referencias internacionales, no como cotizaciones chilenas. Frankfurter proporciona el tipo de cambio diario sin clave; si no responde se usa la última tasa verificada y se identifica como respaldo. Las referencias CLP son snapshots manuales de ofertas de tiendas, no cotizaciones en tiempo real.
 
 El proyecto es independiente. Pokémon y sus cartas pertenecen a sus respectivos titulares. El logo y las fotografías de prueba fueron aportados por el usuario; antes de publicar confirma los derechos de uso de la identidad y fotos. El procesamiento local no guarda automáticamente fotos. Las consultas del catálogo sí usan servicios externos. No se incluyen claves privadas ni analítica.
 
@@ -71,3 +71,11 @@ El proyecto es independiente. Pokémon y sus cartas pertenecen a sus respectivos
 - scripts/service-worker.mjs: genera service worker con precaché.
 - tests/: pruebas unitarias y guion Playwright.
 - docs/: registro técnico de validaciones.
+
+## Cambios v0.1.1
+
+- Ficha con tabla de precios por idioma, mínimo, mercado y máximo.
+- Conversión automática USD/CLP y EUR/CLP mediante https://api.frankfurter.dev/v2/rate/USD/CLP.
+- El carrito calcula CLP al último tipo de cambio disponible. Conserva importes originales y su procedencia.
+- CSV incluye CLP, moneda original, fecha y tasa de conversión. Se conservan los carritos existentes.
+- No se atribuyen precios internacionales sin idioma confirmado a una lengua concreta.
