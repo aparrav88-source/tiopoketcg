@@ -28,28 +28,10 @@
         "type": "holo",
         "size": "standard",
         "thirdParty": {
-          "cardmarket": 769256,
           "tcgplayer": 550126
         },
         "variantId": "jr7oetx1mqug9",
         "pricing": {
-          "cardmarket": {
-            "updated": "2026-12-25T17:04:23.616Z",
-            "unit": "EUR",
-            "idProduct": 769256,
-            "avg": 0.15,
-            "low": 0.02,
-            "trend": 0.15,
-            "avg1": 0.1,
-            "avg7": 0.11,
-            "avg30": 0.15,
-            "avg-holo": 0.22,
-            "low-holo": 0.02,
-            "trend-holo": 0.2,
-            "avg1-holo": 0.21,
-            "avg7-holo": 0.23,
-            "avg30-holo": 0.24
-          },
           "tcgplayer": {
             "unit": "USD",
             "updated": "2026-12-25T17:04:38.778Z",
@@ -76,28 +58,10 @@
         "type": "reverse",
         "size": "standard",
         "thirdParty": {
-          "cardmarket": 769256,
           "tcgplayer": 550126
         },
         "variantId": "cm4kqul3x1bwlz1f",
         "pricing": {
-          "cardmarket": {
-            "updated": "2026-12-25T17:04:23.616Z",
-            "unit": "EUR",
-            "idProduct": 769256,
-            "avg": 0.15,
-            "low": 0.02,
-            "trend": 0.15,
-            "avg1": 0.1,
-            "avg7": 0.11,
-            "avg30": 0.15,
-            "avg-holo": 0.22,
-            "low-holo": 0.02,
-            "trend-holo": 0.2,
-            "avg1-holo": 0.21,
-            "avg7-holo": 0.23,
-            "avg30-holo": 0.24
-          },
           "tcgplayer": {
             "unit": "USD",
             "updated": "2026-12-25T17:04:38.778Z",
@@ -124,50 +88,14 @@
         "type": "holo",
         "size": "standard",
         "foil": "cosmos",
-        "thirdParty": {
-          "cardmarket": 812590
-        },
+        "thirdParty": {},
         "variantId": "5zs5af49g93yryvw1ftj",
         "pricing": {
-          "cardmarket": {
-            "updated": "2026-12-25T17:04:23.616Z",
-            "unit": "EUR",
-            "idProduct": 812590,
-            "avg": 3.58,
-            "low": 1,
-            "trend": 5.84,
-            "avg1": 4,
-            "avg7": 5.14,
-            "avg30": 2.94,
-            "avg-holo": null,
-            "low-holo": null,
-            "trend-holo": 0,
-            "avg1-holo": null,
-            "avg7-holo": null,
-            "avg30-holo": null
-          },
           "tcgplayer": null
         }
       }
     ],
     "pricing": {
-      "cardmarket": {
-        "updated": "2026-12-25T17:04:23.616Z",
-        "unit": "EUR",
-        "idProduct": 769256,
-        "avg": 0.15,
-        "low": 0.02,
-        "trend": 0.15,
-        "avg1": 0.1,
-        "avg7": 0.11,
-        "avg30": 0.15,
-        "avg-holo": 0.22,
-        "low-holo": 0.02,
-        "trend-holo": 0.2,
-        "avg1-holo": 0.21,
-        "avg7-holo": 0.23,
-        "avg30-holo": 0.24
-      },
       "tcgplayer": {
         "unit": "USD",
         "updated": "2026-12-25T17:04:38.778Z",
@@ -223,28 +151,10 @@
           "30th-anniversary"
         ],
         "thirdParty": {
-          "cardmarket": 907671,
           "tcgplayer": 716463
         },
         "variantId": "1jz5lzkp5cg8gmrsxmftf0fur0t08j",
         "pricing": {
-          "cardmarket": {
-            "updated": "2026-12-25T17:04:23.613Z",
-            "unit": "EUR",
-            "idProduct": 907671,
-            "avg": 0.67,
-            "low": 0.02,
-            "trend": 0.69,
-            "avg1": 0.87,
-            "avg7": 0.63,
-            "avg30": 0.66,
-            "avg-holo": null,
-            "low-holo": null,
-            "trend-holo": 0,
-            "avg1-holo": null,
-            "avg7-holo": null,
-            "avg30-holo": null
-          },
           "tcgplayer": {
             "unit": "USD",
             "updated": "2026-12-25T17:04:40.197Z",
@@ -261,23 +171,6 @@
       }
     ],
     "pricing": {
-      "cardmarket": {
-        "updated": "2026-12-25T17:04:23.613Z",
-        "unit": "EUR",
-        "idProduct": 907671,
-        "avg": 0.67,
-        "low": 0.02,
-        "trend": 0.69,
-        "avg1": 0.87,
-        "avg7": 0.63,
-        "avg30": 0.66,
-        "avg-holo": null,
-        "low-holo": null,
-        "trend-holo": 0,
-        "avg1-holo": null,
-        "avg7-holo": null,
-        "avg30-holo": null
-      },
       "tcgplayer": {
         "unit": "USD",
         "updated": "2026-12-25T17:04:40.197Z",
@@ -324,28 +217,10 @@
         "type": "holo",
         "size": "estándar",
         "thirdParty": {
-          "cardmarket": 769256,
           "tcgplayer": 550126
         },
         "variantId": "jr7oetx1mqug9",
         "pricing": {
-          "cardmarket": {
-            "updated": "2026-12-25T17:04:23.622Z",
-            "unit": "EUR",
-            "idProduct": 769256,
-            "avg": 0.15,
-            "low": 0.02,
-            "trend": 0.15,
-            "avg1": 0.1,
-            "avg7": 0.11,
-            "avg30": 0.15,
-            "avg-holo": 0.22,
-            "low-holo": 0.02,
-            "trend-holo": 0.2,
-            "avg1-holo": 0.21,
-            "avg7-holo": 0.23,
-            "avg30-holo": 0.24
-          },
           "tcgplayer": {
             "unit": "USD",
             "updated": "2026-12-25T17:04:38.778Z",
@@ -372,28 +247,10 @@
         "type": "reversa",
         "size": "estándar",
         "thirdParty": {
-          "cardmarket": 769256,
           "tcgplayer": 550126
         },
         "variantId": "cm4kqul3x1bwlz1f",
         "pricing": {
-          "cardmarket": {
-            "updated": "2026-12-25T17:04:23.622Z",
-            "unit": "EUR",
-            "idProduct": 769256,
-            "avg": 0.15,
-            "low": 0.02,
-            "trend": 0.15,
-            "avg1": 0.1,
-            "avg7": 0.11,
-            "avg30": 0.15,
-            "avg-holo": 0.22,
-            "low-holo": 0.02,
-            "trend-holo": 0.2,
-            "avg1-holo": 0.21,
-            "avg7-holo": 0.23,
-            "avg30-holo": 0.24
-          },
           "tcgplayer": {
             "unit": "USD",
             "updated": "2026-12-25T17:04:38.778Z",
@@ -420,50 +277,14 @@
         "type": "holo",
         "size": "estándar",
         "foil": "Cosmos",
-        "thirdParty": {
-          "cardmarket": 812590
-        },
+        "thirdParty": {},
         "variantId": "5zs5af49g93yryvw1ftj",
         "pricing": {
-          "cardmarket": {
-            "updated": "2026-12-25T17:04:23.622Z",
-            "unit": "EUR",
-            "idProduct": 812590,
-            "avg": 3.58,
-            "low": 1,
-            "trend": 5.84,
-            "avg1": 4,
-            "avg7": 5.14,
-            "avg30": 2.94,
-            "avg-holo": null,
-            "low-holo": null,
-            "trend-holo": 0,
-            "avg1-holo": null,
-            "avg7-holo": null,
-            "avg30-holo": null
-          },
           "tcgplayer": null
         }
       }
     ],
     "pricing": {
-      "cardmarket": {
-        "updated": "2026-12-25T17:04:23.622Z",
-        "unit": "EUR",
-        "idProduct": 769256,
-        "avg": 0.15,
-        "low": 0.02,
-        "trend": 0.15,
-        "avg1": 0.1,
-        "avg7": 0.11,
-        "avg30": 0.15,
-        "avg-holo": 0.22,
-        "low-holo": 0.02,
-        "trend-holo": 0.2,
-        "avg1-holo": 0.21,
-        "avg7-holo": 0.23,
-        "avg30-holo": 0.24
-      },
       "tcgplayer": {
         "unit": "USD",
         "updated": "2026-12-25T17:04:38.778Z",
@@ -519,28 +340,10 @@
           "30th-anniversary"
         ],
         "thirdParty": {
-          "cardmarket": 907671,
           "tcgplayer": 716463
         },
         "variantId": "1jz5lzkp5cg8gmrsxmftf0fur0t08j",
         "pricing": {
-          "cardmarket": {
-            "updated": "2026-12-25T17:04:23.622Z",
-            "unit": "EUR",
-            "idProduct": 907671,
-            "avg": 0.67,
-            "low": 0.02,
-            "trend": 0.69,
-            "avg1": 0.87,
-            "avg7": 0.63,
-            "avg30": 0.66,
-            "avg-holo": null,
-            "low-holo": null,
-            "trend-holo": 0,
-            "avg1-holo": null,
-            "avg7-holo": null,
-            "avg30-holo": null
-          },
           "tcgplayer": {
             "unit": "USD",
             "updated": "2026-12-25T17:04:40.197Z",
@@ -557,23 +360,6 @@
       }
     ],
     "pricing": {
-      "cardmarket": {
-        "updated": "2026-12-25T17:04:23.622Z",
-        "unit": "EUR",
-        "idProduct": 907671,
-        "avg": 0.67,
-        "low": 0.02,
-        "trend": 0.69,
-        "avg1": 0.87,
-        "avg7": 0.63,
-        "avg30": 0.66,
-        "avg-holo": null,
-        "low-holo": null,
-        "trend-holo": 0,
-        "avg1-holo": null,
-        "avg7-holo": null,
-        "avg30-holo": null
-      },
       "tcgplayer": {
         "unit": "USD",
         "updated": "2026-12-25T17:04:40.197Z",
@@ -621,28 +407,10 @@
           "30th-anniversary"
         ],
         "thirdParty": {
-          "cardmarket": 907671,
           "tcgplayer": 716463
         },
         "variantId": "1jz5lzkp5cg8gmrsxmftf0fur0t08j",
         "pricing": {
-          "cardmarket": {
-            "updated": "2026-12-25T14:33:53.577Z",
-            "unit": "EUR",
-            "idProduct": 907671,
-            "avg": 0.67,
-            "low": 0.02,
-            "trend": 0.69,
-            "avg1": 0.87,
-            "avg7": 0.63,
-            "avg30": 0.66,
-            "avg-holo": null,
-            "low-holo": null,
-            "trend-holo": 0,
-            "avg1-holo": null,
-            "avg7-holo": null,
-            "avg30-holo": null
-          },
           "tcgplayer": {
             "unit": "USD",
             "updated": "2026-12-25T14:34:08.419Z",
@@ -659,23 +427,6 @@
       }
     ],
     "pricing": {
-      "cardmarket": {
-        "updated": "2026-12-25T14:33:53.577Z",
-        "unit": "EUR",
-        "idProduct": 907671,
-        "avg": 0.67,
-        "low": 0.02,
-        "trend": 0.69,
-        "avg1": 0.87,
-        "avg7": 0.63,
-        "avg30": 0.66,
-        "avg-holo": null,
-        "low-holo": null,
-        "trend-holo": 0,
-        "avg1-holo": null,
-        "avg7-holo": null,
-        "avg30-holo": null
-      },
       "tcgplayer": {
         "unit": "USD",
         "updated": "2026-12-25T14:34:08.419Z",
@@ -720,50 +471,15 @@
         "type": "holo",
         "size": "standard",
         "thirdParty": {
-          "cardmarket": 767142,
           "tcgplayer": 568039
         },
         "variantId": "jr7oetx1mqug9",
         "pricing": {
-          "cardmarket": {
-            "updated": "2026-12-25T17:04:23.614Z",
-            "unit": "EUR",
-            "idProduct": 767142,
-            "avg": 0.28,
-            "low": 0.02,
-            "trend": 0.32,
-            "avg1": 0.2,
-            "avg7": 0.33,
-            "avg30": 0.26,
-            "avg-holo": null,
-            "low-holo": null,
-            "trend-holo": 0,
-            "avg1-holo": null,
-            "avg7-holo": null,
-            "avg30-holo": null
-          },
           "tcgplayer": null
         }
       }
     ],
     "pricing": {
-      "cardmarket": {
-        "updated": "2026-12-25T17:04:23.614Z",
-        "unit": "EUR",
-        "idProduct": 767142,
-        "avg": 0.28,
-        "low": 0.02,
-        "trend": 0.32,
-        "avg1": 0.2,
-        "avg7": 0.33,
-        "avg30": 0.26,
-        "avg-holo": null,
-        "low-holo": null,
-        "trend-holo": 0,
-        "avg1-holo": null,
-        "avg7-holo": null,
-        "avg30-holo": null
-      },
       "tcgplayer": null
     },
     "dexId": [
@@ -795,50 +511,14 @@
       {
         "type": "holo",
         "size": "standard",
-        "thirdParty": {
-          "cardmarket": 908233
-        },
+        "thirdParty": {},
         "variantId": "jr7oetx1mqug9",
         "pricing": {
-          "cardmarket": {
-            "updated": "2026-12-25T17:04:23.626Z",
-            "unit": "EUR",
-            "idProduct": 908233,
-            "avg": 0.23,
-            "low": 0.02,
-            "trend": 0.24,
-            "avg1": 0.07,
-            "avg7": 0.21,
-            "avg30": 0.21,
-            "avg-holo": null,
-            "low-holo": null,
-            "trend-holo": 0,
-            "avg1-holo": null,
-            "avg7-holo": null,
-            "avg30-holo": null
-          },
           "tcgplayer": null
         }
       }
     ],
     "pricing": {
-      "cardmarket": {
-        "updated": "2026-12-25T17:04:23.626Z",
-        "unit": "EUR",
-        "idProduct": 908233,
-        "avg": 0.23,
-        "low": 0.02,
-        "trend": 0.24,
-        "avg1": 0.07,
-        "avg7": 0.21,
-        "avg30": 0.21,
-        "avg-holo": null,
-        "low-holo": null,
-        "trend-holo": 0,
-        "avg1-holo": null,
-        "avg7-holo": null,
-        "avg30-holo": null
-      },
       "tcgplayer": null
     }
   }

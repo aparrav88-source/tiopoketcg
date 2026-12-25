@@ -36,12 +36,14 @@ export function internationalPrices(card:Card,variant:string):Price[]{
  const out:Price[]=[]; const special=card.variants_detailed?.find(x=>'detail:'+x.variantId===variant);const p=special?special.pricing:card.pricing; if(!p) return out;
  const t=p.tcgplayer; const key=({normal:'normal',holo:'holofoil',reverse:'reverse-holofoil',firstEdition:'1st-edition',wPromo:'w-promo'} as Record<string,string>)[special?.type||variant];
  const item=t&&key?t[key] as TCGPrice|undefined:undefined;
- if(t&&item&&typeof item.marketPrice==='number'&&Number.isFinite(item.marketPrice)&&item.marketPrice>0)out.push({id:'tcg-'+key,currency:'USD',value:item.marketPrice,source:'TCGplayer · TCGdex',url:item.productId?'https://www.tcgplayer.com/product/'+item.productId:'https://www.tcgplayer.com/',date:t.updated,language:'unknown',label:'Precio de mercado · idioma no confirmado',variant,low:item.lowPrice,high:item.highPrice});
- const cm=p.cardmarket; const available=variants(card); const single=available.length===1||!!special?.pricing?.cardmarket;
- // Cardmarket aggregate is not variant-specific when there are multiple variants.
- if(cm&&single&&(variant===available[0]||!!special?.pricing?.cardmarket)&&typeof cm.avg==='number'&&cm.avg>0)out.push({id:'cm',currency:'EUR',value:cm.avg,source:'Cardmarket · TCGdex',url:'https://www.cardmarket.com/en/Pokemon/Products/Search?searchString='+encodeURIComponent(card.name+' '+card.localId),date:cm.updated,language:'unknown',label:'Promedio publicado · idioma no confirmado',variant,low:typeof cm.low==='number'?cm.low:undefined});
+ if(t&&item&&typeof item.marketPrice==='number'&&Number.isFinite(item.marketPrice)&&item.marketPrice>0)out.push({id:'tcg-'+key,currency:'USD',value:item.marketPrice,source:'TCGplayer',url:item.productId?'https://www.tcgplayer.com/product/'+item.productId:'https://www.tcgplayer.com/',date:t.updated,language:'unknown',label:'Precio de mercado · idioma no confirmado · datos vía TCGdex',variant,low:item.lowPrice,high:item.highPrice});
  return out;
 }
 export function addItem(cart:CartItem[],item:CartItem){return cart.some(x=>x.key===item.key)?cart.map(x=>x.key===item.key?{...x,quantity:x.quantity+1}:x):[...cart,item]}
 export function totals(cart:CartItem[]){return cart.reduce((r,x)=>({...r,[x.price.currency]:r[x.price.currency]+x.price.value*x.quantity}),{CLP:0,USD:0,EUR:0,JPY:0})}
 export function csv(cart:CartItem[]){const cell=(v:unknown)=>'"'+String(v??'').replace(/"/g,'""')+'"';return '\uFEFF'+[['Carta','ID','Idioma carta','Variante','Moneda','Precio','Cantidad','Subtotal','Fuente','Idioma precio','Fecha','URL'],...cart.map(x=>[x.name,x.cardId,languages[x.lang],x.variantLabel||variantNames[x.variant]||x.variant,x.price.currency,x.price.value,x.quantity,x.price.value*x.quantity,x.price.source,x.price.language==='unknown'?'No confirmado':languages[x.price.language],x.price.date,x.price.url])].map(row=>row.map(cell).join(';')).join('\r\n')}
+
+export function isAllowedPrice(p:Price){
+ return (p.source==='TCGplayer'||p.source==='TCGplayer · TCGdex')&&p.currency==='USD'||p.source==='TCGmatch · ingreso manual'&&p.currency==='CLP';
+}
+export function allowedCart(cart:CartItem[]){return cart.filter(i=>isAllowedPrice(i.price))}

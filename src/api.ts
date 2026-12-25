@@ -1,4 +1,4 @@
-import {aliases,normNumber,parseQuery,type Card,type Lang,type Result,type SetInfo,type Price} from './model';
+import {aliases,normNumber,parseQuery,type Card,type Lang,type Result,type SetInfo} from './model';
 import snapshots from './snapshots.json';
 const API='https://api.tcgdex.net/v2';
 export const asset=(path:string)=>import.meta.env.BASE_URL+path;
@@ -53,14 +53,6 @@ export async function search(raw:string,language:Lang|'all'):Promise<{results:Re
  }
  return {results,partial};
 }
-export const localPrices:Record<string,Price[]>={
- 'sv06-082':[
-  {id:'cc-es',currency:'CLP',value:690,source:'Singles Collector Center',url:'https://singles.collectorcenter.cl/products/stcg-card-bf4f068d-97c7-4a96-82bb-b93215728268',date:'2026-12-25',language:'es',label:'Oferta publicada · español (región no especificada) · NM',variant:'reverse'},
-  {id:'ps-en',currency:'CLP',value:1000,source:'Pokestop',url:'https://pokestop.cl/productos/alakazam-holo-ingles-082-167/',date:'2026-12-25',language:'en',label:'Oferta publicada · agotada',variant:'holo'}],
- '30th-064':[
-  {id:'sh-en',currency:'CLP',value:3000,source:'Shogun TCG',url:'https://shoguntcg.cl/producto/mewtwo-ex-064-128-30th-celebration/',date:'2026-12-25',language:'en',label:'Oferta publicada · NM',variant:'holo'},
-  {id:'sh-es',currency:'CLP',value:2000,source:'Shogun TCG',url:'https://shoguntcg.cl/producto/mewtwo-ex-064-128-30th-celebration/',date:'2026-12-25',language:'es',label:'Oferta publicada · español (región no especificada) · agotada',variant:'holo'}]
-};
 export function related(card:Card,lang:Lang):Result[]{
  if(card.id==='sv06-082'&&lang!=='ja')return [{...fixtures['ja:SV6-049'],lang:'ja'}];
  if(card.id==='SV6-049')return [{...fixtures['en:sv06-082'],lang:'en'}];

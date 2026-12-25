@@ -1,30 +1,32 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {matchingVersions,cardMochiPrice,manualJapanesePrice,priceChartingLink,fetchJapaneseVersions} from '../src/japanese.ts';
-import {toCLP,fallbackRates,cartCLP,exportCLP} from '../src/exchange.ts';
-import type {Card,CartItem} from '../src/model.ts';
-const all=JSON.parse(readFileSync(new URL('../src/snapshots.json',import.meta.url),'utf8'));
-const card:Card=all['ja:SV6-049'];
-// Synthetic response, not a publicly supplied price.
-const match={id:'SV6-049',game:'pokemon',kind:'card',language:'ja',set:'SV6',number:'049/101',name:{ja:'フーディン',en:'Alakazam'},label:{en:'Regular'},version:'regular',price:{jp:{value:100,currency:'JPY',date:'2026-12-25',confidence:'medium',approx:false}}};
-test('Japan price: matches edition, number, language and exact version',()=>{
- const v=matchingVersions({data:[match,{...match,set:'SV6a'},{...match,number:'050'},{...match,language:'en'},{...match,price:{jp:null}},{...match,kind:'sealed'}]},card);
- assert.equal(v.length,1);assert.equal(v[0].value,100);assert.equal(cardMochiPrice(v[0],'holo').language,'ja');
- assert.equal(toCLP(100,'JPY',fallbackRates),627);
- assert.match(priceChartingLink(card),/pokemon-japanese-mask-of-change\/alakazam-49/);
+import {manualMatchPrice,tcgMatchLink} from '../src/japanese.ts';
+import {internationalPrices,isAllowedPrice,allowedCart,type Card,type CartItem} from '../src/model.ts';
+import {cartCLP,exportCLP,fallbackRates} from '../src/exchange.ts';
+const data=JSON.parse(readFileSync(new URL('../src/snapshots.json',import.meta.url),'utf8'));
+const card:Card=data['en:sv06-082'];
+test('Only TCGplayer contributes international prices; no fake Japanese price',()=>{
+ assert.equal(internationalPrices(card,'holo')[0].source,'TCGplayer');
+ assert.ok(internationalPrices(card,'holo').every(p=>p.source==='TCGplayer'));
+ assert.equal(internationalPrices(data['ja:SV6-049'],'holo').length,0);
+ assert.equal(internationalPrices(data['ja:M6a-055'],'holo').length,0);
 });
-test('Personal reference separate from actual data, JPY cart and CSV',()=>{
- assert.equal(manualJapanesePrice(-1,'USD','2026-12-25','holo'),undefined);
- const price=manualJapanesePrice(100,'JPY','2026-12-25','holo')!;
- assert.equal(price.source,'Referencia personal');
- const item:CartItem={key:'jp',name:'Alakazam',cardId:card.id,lang:'ja',variant:'holo',price,quantity:2};
- assert.equal(cartCLP([item],fallbackRates).total,1254);assert.match(exportCLP([item],fallbackRates),/6.2679/);
+test('TCGmatch links validated per edition and manual reference requires confirmation',()=>{
+ assert.match(tcgMatchLink(card,'en').url,/696dd34be23665682487953c/);
+ assert.equal(tcgMatchLink(data['en:30th-064'],'es').exact,true);
+ assert.equal(tcgMatchLink(data['ja:SV6-049'],'ja').exact,false);
+ assert.equal(manualMatchPrice(card,'en','holo',200,'2026-12-25',false),undefined);
+ assert.equal(manualMatchPrice(card,'en','holo',-10,'2026-12-25',true),undefined);
+ const p=manualMatchPrice(card,'en','holo',200,'2026-12-25',true)!;
+ assert.equal(p.currency,'CLP'); assert.equal(p.language,'en');assert.equal(isAllowedPrice(p),true);
 });
-test('Authentication and rate limits are explicit',async()=>{
- const orig=globalThis.fetch;
- try{globalThis.fetch=async()=>new Response('',{status:401});await assert.rejects(fetchJapaneseVersions(card,'test-key'),/Clave no válida/);
- globalThis.fetch=async()=>new Response('',{status:429});await assert.rejects(fetchJapaneseVersions(card,'test-key'),/Límite de consultas/);
- globalThis.fetch=async()=>new Response(JSON.stringify({data:[match]}),{status:200});assert.equal((await fetchJapaneseVersions(card,'test-key')).length,1)
- }finally{globalThis.fetch=orig}
+test('Legacy cart kept without unapproved values in cart or CSV',()=>{
+ const price=manualMatchPrice(card,'en','holo',200,'2026-12-25',true)!;
+ const old:CartItem={key:'legacy',name:'Alakazam',cardId:card.id,lang:'en',variant:'holo',price:{...price,source:'Cardmarket · TCGdex',value:999,currency:'EUR'},quantity:2};
+ const next:CartItem={...old,key:'new',price,quantity:1};
+ assert.equal(isAllowedPrice(old.price),false);
+ assert.deepEqual(cartCLP(allowedCart([old,next]),fallbackRates),{total:200,missing:0});
+ const csv=exportCLP([old,next],fallbackRates,true);
+ assert.doesNotMatch(csv,/Cardmarket|999|EUR/);assert.match(csv,/Referencia anterior excluida/);assert.match(csv,/TCGmatch/);
 });
