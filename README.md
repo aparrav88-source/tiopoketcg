@@ -1,4 +1,4 @@
-# tiopoketcg — v0.1.3 Alpha
+# tiopoketcg — v0.1.4 Alpha
 
 Aplicación web estática React + TypeScript + Vite para identificar y valorizar cartas Pokémon TCG. Destino: repositorio público aparrav88-source/tiopoketcg. No requiere servidor propio.
 
@@ -40,3 +40,24 @@ No abrir index.html con doble clic. La cámara y los módulos requieren HTTP loc
 Ver docs/VALIDACION-v0.1.3.md. TCGdex y las imágenes del catálogo pertenecen a sus respectivos titulares. Proyecto independiente no afiliado con Pokémon, TCGmatch ni TCGplayer. El logo y las fotografías de prueba fueron aportados por el usuario. No se incluyen claves privadas.
 
 El tipo de cambio se actualiza cuando hay conexión; si falla se señala la tasa de respaldo. Se conservan datos reales del catálogo consultados el 25/12/2026 como respaldo, no como consulta en vivo.
+
+## v0.1.4 — precios del catálogo Pokémon Japan
+
+El mercado internacional sigue siendo exclusivamente TCGplayer. Para las impresiones japonesas se añade un respaldo diario de su categoría Pokémon Japan (ID 85) mediante TCGCSV, un servicio que exporta la API de TCGplayer y permite el uso de sus datos bajo sus pautas. No se consulta desde el navegador; GitHub Actions sincroniza los archivos estáticos. No se necesita servidor ni clave.
+
+- Los datos se enlazan por código exacto de colección, categoría Pokémon Japan y número impreso con su denominador. Si alguno no concuerda, no hay precio asignado.
+- Cada producto y acabado tiene una referencia independiente. Se exige selección en cartas japonesas con varias variantes; Poké Ball y Master Ball nunca se fusionan.
+- Los dos conjuntos SV2A y M6A están incluidos como respaldo real del 25/12/2026. Cuando el nuevo workflow se ejecute, buscará otras colecciones japonesas con códigos y numeración compatibles; la cobertura completa no está garantizada. Si falla la sincronización, se mantienen los respaldos de la última ejecución exitosa disponibles.
+- La fuente del mercado sigue siendo TCGplayer; TCGCSV solo es el canal de su exportación diaria. TCGmatch conserva el mismo funcionamiento de v0.1.3.
+- La lectura OCR se ha ajustado para buscar primero el código en la franja inferior y comparar varias detecciones. Marca “La carta está en japonés” en el escáner si corresponde. Se comprueba la coherencia con el denominador y, si existe una sola colección japonesa de ese tamaño en el catálogo, se propone su código para confirmar. El acabado debe confirmarse manualmente.
+
+### Actualizar el workflow (indispensable para actualización diaria)
+
+La descarga incluye `.github/workflows/deploy.yml` actualizado, `scripts/sync-jp-prices.mjs` y `public/data/jp/`. Carga todas las carpetas y archivos del ZIP y verifica que el archivo en GitHub se actualizó:
+https://github.com/aparrav88-source/tiopoketcg/blob/main/.github/workflows/deploy.yml
+
+Si GitHub omitió la carpeta .github al arrastrar, en el archivo anterior presiona el lápiz (Edit), copia el contenido de `docs/deploy-v0.1.4.yml` incluido en este paquete y confirma los cambios en main. La acción se programa diariamente a las 21:25 UTC, después de la publicación habitual de TCGCSV. La primera sincronización completa puede tardar varios minutos. Los datos de respaldo de las dos colecciones estarán disponibles aun si la sincronización falla.
+
+### Prueba local y documentación
+
+`npm test`, `npm run build`. Consulta docs/VALIDACION-v0.1.4.md para los registros verificados y el procedimiento de prueba. Se puede ejecutar localmente una actualización con `node scripts/sync-jp-prices.mjs`; el script comprueba el timestamp del respaldo y reutiliza los datos de su caché. No repetir llamadas para el mismo respaldo diario.

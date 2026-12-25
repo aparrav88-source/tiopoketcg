@@ -521,5 +521,98 @@
     "pricing": {
       "tcgplayer": null
     }
+  },
+  "ja:SV2a-025": {
+    "id": "SV2a-025",
+    "illustrator": "Naoyo Kimura",
+    "image": "https://assets.tcgdex.net/ja/SV/SV2a/025",
+    "localId": "025",
+    "name": "ピカチュウ",
+    "rarity": "Common",
+    "set": {
+      "cardCount": {
+        "official": 165,
+        "total": 210
+      },
+      "id": "SV2a",
+      "name": "ポケモンカード151"
+    },
+    "variants": {
+      "firstEdition": false,
+      "holo": false,
+      "normal": true,
+      "reverse": true,
+      "wPromo": false
+    },
+    "variants_detailed": [
+      {
+        "type": "normal",
+        "size": "standard",
+        "thirdParty": {},
+        "variantId": "endfynwn4n10gzq",
+        "pricing": {
+          "tcgplayer": null
+        }
+      },
+      {
+        "type": "reverse",
+        "size": "standard",
+        "foil": "pokeball",
+        "thirdParty": {},
+        "variantId": "3739bbtj3i910y5ynn9xc6ryf",
+        "pricing": {
+          "tcgplayer": null
+        }
+      },
+      {
+        "type": "reverse",
+        "size": "standard",
+        "foil": "masterball",
+        "thirdParty": {},
+        "variantId": "2asus05yghmpd1ud1sdmlq3as4e",
+        "pricing": {
+          "tcgplayer": null
+        }
+      }
+    ],
+    "pricing": {
+      "tcgplayer": null
+    }
+  },
+  "ja:M6a-046": {
+    "id": "M6a-046",
+    "illustrator": "Kazuki Minami",
+    "localId": "046",
+    "name": "ピカチュウ",
+    "rarity": "None",
+    "set": {
+      "cardCount": {
+        "official": 103,
+        "total": 176
+      },
+      "id": "M6a",
+      "name": "30th CELEBRATION"
+    },
+    "variants": {
+      "firstEdition": false,
+      "holo": false,
+      "normal": true,
+      "reverse": false,
+      "wPromo": false
+    },
+    "variants_detailed": [
+      {
+        "type": "normal",
+        "size": "standard",
+        "thirdParty": {},
+        "variantId": "endfynwn4n10gzq",
+        "pricing": {
+          "tcgplayer": null
+        }
+      }
+    ],
+    "pricing": {
+      "tcgplayer": null
+    }
   }
 }

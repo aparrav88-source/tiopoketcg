@@ -1,4 +1,4 @@
-import {aliases,normNumber,parseQuery,type Card,type Lang,type Result,type SetInfo} from './model';
+import {aliases,normNumber,parseQuery,parseJapanListings,type Card,type Lang,type Result,type SetInfo} from './model';
 import snapshots from './snapshots.json';
 const API='https://api.tcgdex.net/v2';
 export const asset=(path:string)=>import.meta.env.BASE_URL+path;
@@ -13,9 +13,35 @@ async function get<T>(lang:Lang,path:string):Promise<T>{
 }
 const setCache=new Map<Lang,Promise<SetInfo[]>>();
 function sets(lang:Lang){if(!setCache.has(lang))setCache.set(lang,get<SetInfo[]>(lang,'sets').catch(e=>{setCache.delete(lang);throw e}));return setCache.get(lang)!}
+async function japanPrices(card:Card):Promise<Card>{
+ const code=card.set.id.toUpperCase();
+ if(!/^[A-Z0-9.]{1,24}$/.test(code))return card;
+ try{
+  const res=await fetch(asset('data/jp/'+encodeURIComponent(code)+'.json'),{signal:AbortSignal.timeout(6000),cache:'no-store'});
+  if(!res.ok)return card;
+  const listings=parseJapanListings(await res.json(),card);
+  return listings.length?{...card,japanListings:listings}:card;
+ }catch{return card}
+}
+// OCR may misread the printed set badge. Never accept a set code that
+// contradicts the confirmed denominator in the Japanese catalogue.
+export async function confirmJapaneseScan(query:string,preferJapanese=false):Promise<{query:string;suggested:boolean}>{
+ const parsed=parseQuery(query);
+ if((!preferJapanese&&parsed.lang!=='ja')||!parsed.number||!parsed.total)return {query,suggested:false};
+ const number=parsed.number+'/'+parsed.total;
+ try{
+  const eligible=(await sets('ja')).filter(s=>s.cardCount?.official===Number(parsed.total));
+  if(parsed.code&&eligible.some(s=>s.id.toUpperCase()===parsed.code))return {query:parsed.code+' JP '+number,suggested:false};
+  if(eligible.length===1)return {query:eligible[0].id.toUpperCase()+' JP '+number,suggested:true};
+ }catch{/* Do not guess when metadata is unavailable. */}
+ return {query:number+' JP',suggested:true};
+}
 export async function detail(lang:Lang,id:string):Promise<{card:Card;cached:boolean}>{
- try{return {card:await get<Card>(lang,'cards/'+encodeURIComponent(id)),cached:false}}
- catch(e){if(fixtures[lang+':'+id])return {card:fixtures[lang+':'+id],cached:true};throw e}
+ let card:Card,cached=false;
+ try{card=await get<Card>(lang,'cards/'+encodeURIComponent(id))}
+ catch(e){if(!fixtures[lang+':'+id])throw e;card=fixtures[lang+':'+id];cached=true}
+ if(lang==='ja')card=await japanPrices(card);
+ return {card,cached};
 }
 export async function search(raw:string,language:Lang|'all'):Promise<{results:Result[];partial:boolean}>{
  const q=raw.trim(), parsed=parseQuery(q);if(!q)return {results:samples,partial:false};
