@@ -1,0 +1,73 @@
+# tiopoketcg — v0.1.0 Alpha
+
+Aplicación web estática React + TypeScript + Vite, enfocada en identificación y valorización de cartas Pokémon TCG. Diseñada para el repositorio público **aparrav88-source/tiopoketcg**, sin servidor propio ni API keys.
+
+## Inicio rápido
+
+Requisitos: Node.js 22.13+ y npm.
+
+```bash
+npm ci
+npm test
+npm run dev -- --host 127.0.0.1
+```
+
+Abre la URL que muestra Vite. Para validar el compilado:
+
+```bash
+npm run build
+npm run preview -- --host 127.0.0.1
+```
+
+No abras index.html con doble clic: la cámara, módulos y service worker necesitan HTTP local o HTTPS.
+
+## Publicación en GitHub Pages
+
+1. Inicia sesión en GitHub con **aparrav88-source**.
+2. Crea un repositorio público vacío llamado **tiopoketcg** (sin README inicial). Si ya existe, no sobrescribas archivos sin revisar.
+3. Descomprime el ZIP y abre una terminal dentro de la carpeta del proyecto (donde está package.json). No subas node_modules, dist ni public/ocr: se generan durante el build.
+4. Ejecuta:
+
+```bash
+git init
+git add .
+git commit -m "Initial tiopoketcg v0.1.0 Alpha"
+git branch -M main
+git remote add origin https://github.com/aparrav88-source/tiopoketcg.git
+git push -u origin main
+```
+
+5. En GitHub: Settings → Pages → Build and deployment → Source → GitHub Actions. El workflow de .github/workflows/deploy.yml compila, ejecuta pruebas y publica. En Actions puedes seleccionar el workflow y Run workflow si el primer push ocurrió antes de configurar Pages.
+6. Comprueba que el workflow finaliza en verde. Abre https://aparrav88-source.github.io/tiopoketcg/ y autoriza la cámara si deseas escanear.
+
+Alternativa sin terminal: en un repositorio vacío, carga los archivos descomprimidos mediante GitHub y conserva las rutas. Es imprescindible incluir .github/workflows/deploy.yml, package-lock.json y todos los archivos de src y public. La opción de arrastrar carpetas puede omitir directorios ocultos; comprueba la estructura.
+
+## Uso
+
+- Buscar por nombre, código (TWM, 30C), número (082/167) o ID de set.
+- Escanear por cámara: encuadra toda la carta, evita brillos; pulsa Capturar. También puedes cargar JPG/PNG y usar las dos fotos de prueba.
+- Corrige el código OCR si es necesario; confirma con Buscar. El numerador y denominador permiten filtrar colecciones, pero si hay coincidencias múltiples elige manualmente.
+- Selecciona impresión/idioma y variante. Para japonés, usa su código propio (ej. SV6 049/101). La relación entre Alakazam TWM 082/167 y SV6 049/101 fue verificada por catálogo (Pokédex, ilustrador y variante); no se generaliza a otros sets.
+- Elige mercado y una oferta/referencia compatible; los precios internacionales no desglosados por idioma requieren aceptación explícita.
+- Carrito: modifica cantidad, elimina y exporta CSV. Totales independientes por moneda; no hay conversión ni confusión entre precio chileno e internacional.
+- PWA: Chrome/Android → Instalar aplicación o Agregar a pantalla de inicio. Safari/iOS → Compartir → Añadir a pantalla de inicio. El shell se guarda al instalarse; catálogo actualizado requiere conexión. OCR se descarga desde el propio sitio y se almacena tras el primer uso; el carrito permanece en el navegador.
+
+## Fuentes y límites
+
+TCGdex: https://tcgdex.dev/rest/cards y https://tcgdex.dev/reference/card — catálogo y precios agregados. Cobertura depende de datos disponibles. El motor permite buscar varias generaciones, pero no certifica cobertura completa ni todos los códigos impresos; aliases conocidos + IDs de set + numeración.
+
+La API fue consultada el 25/12/2026: EN sv06-082, EN 30th-064, ES sv06-082, ES 30th-064, ES-MX 30th-064, JA SV6-049. Precios TCGplayer/Cardmarket idénticos entre algunas versiones de idioma: se presentan explícitamente sin idioma confirmado. Cardmarket agregado no se atribuye a variantes cuando hay varias posibles. No se deriva un valor local desde USD/EUR. Las referencias CLP son snapshots manuales de ofertas de tiendas, no cotizaciones en tiempo real.
+
+El proyecto es independiente. Pokémon y sus cartas pertenecen a sus respectivos titulares. El logo y las fotografías de prueba fueron aportados por el usuario; antes de publicar confirma los derechos de uso de la identidad y fotos. El procesamiento local no guarda automáticamente fotos. Las consultas del catálogo sí usan servicios externos. No se incluyen claves privadas ni analítica.
+
+## Estructura
+
+- src/model.ts: normalización, variantes, precios, carrito y CSV.
+- src/api.ts: adaptador TCGdex, búsqueda y referencias CLP.
+- src/snapshots.json: respaldo de registros reales consultados.
+- src/Scanner.tsx: cámara, galería, OCR Tesseract.js.
+- src/main.tsx / style.css: interfaz.
+- scripts/ocr-assets.mjs: prepara OCR local desde dependencias npm.
+- scripts/service-worker.mjs: genera service worker con precaché.
+- tests/: pruebas unitarias y guion Playwright.
+- docs/: registro técnico de validaciones.
