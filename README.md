@@ -1,6 +1,6 @@
-# tiopoketcg — v0.1.1 Alpha
+# tiopoketcg — v0.1.2 Alpha
 
-Aplicación web estática React + TypeScript + Vite, enfocada en identificación y valorización de cartas Pokémon TCG. Diseñada para el repositorio público **aparrav88-source/tiopoketcg**, sin servidor propio ni API keys.
+Aplicación web estática React + TypeScript + Vite, enfocada en identificación y valorización de cartas Pokémon TCG. Diseñada para el repositorio público **aparrav88-source/tiopoketcg**, sin servidor propio y con clave personal opcional para la consulta japonesa de CardMochi.
 
 ## Inicio rápido
 
@@ -31,7 +31,7 @@ No abras index.html con doble clic: la cámara, módulos y service worker necesi
 ```bash
 git init
 git add .
-git commit -m "Initial tiopoketcg v0.1.1 Alpha"
+git commit -m "Initial tiopoketcg v0.1.2 Alpha"
 git branch -M main
 git remote add origin https://github.com/aparrav88-source/tiopoketcg.git
 git push -u origin main
@@ -47,7 +47,7 @@ Alternativa sin terminal: en un repositorio vacío, carga los archivos descompri
 - Buscar por nombre, código (TWM, 30C), número (082/167) o ID de set.
 - Escanear por cámara: encuadra toda la carta, evita brillos; pulsa Capturar. También puedes cargar JPG/PNG y usar las dos fotos de prueba.
 - Corrige el código OCR si es necesario; confirma con Buscar. El numerador y denominador permiten filtrar colecciones, pero si hay coincidencias múltiples elige manualmente.
-- Selecciona impresión/idioma y variante. Para japonés, usa su código propio (ej. SV6 049/101). La relación entre Alakazam TWM 082/167 y SV6 049/101 fue verificada por catálogo (Pokédex, ilustrador y variante); no se generaliza a otros sets.
+- Selecciona impresión/idioma y variante. Para japonés, usa su código propio (ej. SV6 049/101). Se verificaron las relaciones de Alakazam TWM 082/167 con SV6 049/101 y Mewtwo ex 30th 064/128 con M6a 055/103. No se generalizan a otros sets.
 - Elige mercado y una oferta/referencia compatible; los precios internacionales no desglosados por idioma requieren aceptación explícita.
 - Carrito: modifica cantidad, elimina y exporta CSV. Total estimado en CLP, conservación de los valores originales y exportación de la tasa y fecha de conversión.
 - PWA: Chrome/Android → Instalar aplicación o Agregar a pantalla de inicio. Safari/iOS → Compartir → Añadir a pantalla de inicio. El shell se guarda al instalarse; catálogo actualizado requiere conexión. OCR se descarga desde el propio sitio y se almacena tras el primer uso; el carrito permanece en el navegador.
@@ -79,3 +79,14 @@ El proyecto es independiente. Pokémon y sus cartas pertenecen a sus respectivos
 - El carrito calcula CLP al último tipo de cambio disponible. Conserva importes originales y su procedencia.
 - CSV incluye CLP, moneda original, fecha y tasa de conversión. Se conservan los carritos existentes.
 - No se atribuyen precios internacionales sin idioma confirmado a una lengua concreta.
+
+## Cambios v0.1.2 — cartas japonesas
+
+- Selecciona el idioma Japonés y el mercado Internacional. Las impresiones japonesas confirmadas muestran referencias TCGdex/Cardmarket cuando existen, en CLP; el idioma de las ofertas no está confirmado por esos datos agregados.
+- Consulta PriceCharting mediante el enlace de la ficha japonesa. PriceCharting no se integra como proveedor automático: su API requiere suscripción y su permiso escrito para mostrar sus datos en sitios públicos. No se extraen sus precios del HTML.
+- CardMochi es una opción de consulta del mercado de Japón, con plan gratuito para uso no comercial. Regístrate en https://cardmochi.com/api/, verifica el correo, crea tu propia clave en tu cuenta e introdúcela **solo** en la casilla de la app. No la compartas ni la subas a GitHub. Se mantiene en memoria hasta recargar/cerrar la app; se envía exclusivamente a CardMochi mediante HTTPS.
+- Pulsa Consultar y confirma la versión exacta entre las coincidencias por idioma, colección y numeración. Si el proveedor no entrega un valor actual de Japón, la app no lo inventa. Se conserva la atribución, moneda y fecha originales. La consulta autenticada real requiere una clave de usuario; las pruebas automatizadas utilizaron una respuesta sintética.
+- Si no deseas usar una clave, es posible ingresar un valor propio para el carrito personal. La fuente se etiqueta como referencia personal no verificada.
+- Se incorpora JPY/CLP. Las referencias originales, el carrito existente y la exportación CSV se conservan. 
+- Para actualizar el repositorio existente, sube el contenido del ZIP de actualización desde https://github.com/aparrav88-source/tiopoketcg/upload/main y confirma los cambios. No crees otro repositorio. Espera que Actions despliegue correctamente.
+- Ver validación y límites en docs/VALIDACION-v0.1.2.md.

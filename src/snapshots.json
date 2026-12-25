@@ -769,5 +769,77 @@
     "dexId": [
       65
     ]
+  },
+  "ja:M6a-055": {
+    "id": "M6a-055",
+    "illustrator": "5ban Graphics",
+    "localId": "055",
+    "name": "ミュウツーex",
+    "rarity": "Double rare",
+    "set": {
+      "cardCount": {
+        "official": 103,
+        "total": 176
+      },
+      "id": "M6a",
+      "name": "30th CELEBRATION"
+    },
+    "variants": {
+      "firstEdition": false,
+      "holo": true,
+      "normal": false,
+      "reverse": false,
+      "wPromo": false
+    },
+    "variants_detailed": [
+      {
+        "type": "holo",
+        "size": "standard",
+        "thirdParty": {
+          "cardmarket": 908233
+        },
+        "variantId": "jr7oetx1mqug9",
+        "pricing": {
+          "cardmarket": {
+            "updated": "2026-12-25T17:04:23.626Z",
+            "unit": "EUR",
+            "idProduct": 908233,
+            "avg": 0.23,
+            "low": 0.02,
+            "trend": 0.24,
+            "avg1": 0.07,
+            "avg7": 0.21,
+            "avg30": 0.21,
+            "avg-holo": null,
+            "low-holo": null,
+            "trend-holo": 0,
+            "avg1-holo": null,
+            "avg7-holo": null,
+            "avg30-holo": null
+          },
+          "tcgplayer": null
+        }
+      }
+    ],
+    "pricing": {
+      "cardmarket": {
+        "updated": "2026-12-25T17:04:23.626Z",
+        "unit": "EUR",
+        "idProduct": 908233,
+        "avg": 0.23,
+        "low": 0.02,
+        "trend": 0.24,
+        "avg1": 0.07,
+        "avg7": 0.21,
+        "avg30": 0.21,
+        "avg-holo": null,
+        "low-holo": null,
+        "trend-holo": 0,
+        "avg1-holo": null,
+        "avg7-holo": null,
+        "avg30-holo": null
+      },
+      "tcgplayer": null
+    }
   }
 }

@@ -1,6 +1,6 @@
 export type Lang='en'|'es'|'es-mx'|'ja';
 export const languages:Record<Lang,string>={en:'Inglés',es:'Español (Europa)','es-mx':'Español (Latinoamérica)',ja:'Japonés'};
-export type Currency='CLP'|'USD'|'EUR';
+export type Currency='CLP'|'USD'|'EUR'|'JPY';
 export type Brief={id:string;name:string;localId:string;image?:string};
 export type SetInfo={id:string;name:string;cardCount?:{official:number;total:number}};
 export type TCGPrice={marketPrice?:number;lowPrice?:number;highPrice?:number;productId?:number};
@@ -28,7 +28,7 @@ export function parseOCR(raw:string){
  const lang=/(?:EN|ES)\s*$/.exec(prefix)?.[0].trim()||'';
  return [known,lang,n[0]].filter(Boolean).join(' ');
 }
-export const formatMoney=(v:number,c:Currency)=>new Intl.NumberFormat('es-CL',{style:'currency',currency:c,maximumFractionDigits:c==='CLP'?0:2}).format(v);
+export const formatMoney=(v:number,c:Currency)=>new Intl.NumberFormat('es-CL',{style:'currency',currency:c,maximumFractionDigits:c==='CLP'||c==='JPY'?0:2}).format(v);
 export function variants(card:Card){const base=Object.entries(card.variants||{}).filter(([,x])=>x).map(([k])=>k);const extra=(card.variants_detailed||[]).filter(x=>x.foil||x.stamp?.length&&base.length>1).map(x=>'detail:'+x.variantId);return [...base,...extra].length?[...base,...extra]:['unknown']}
 export function variantLabel(card:Card,v:string){const d=card.variants_detailed?.find(x=>'detail:'+x.variantId===v);return d?[variantNames[d.type]||d.type,d.foil,d.stamp?.join(', ')].filter(Boolean).join(' · '):variantNames[v]||v}
 export const variantNames:Record<string,string>={normal:'Normal',holo:'Holofoil',reverse:'Reverse Holo',firstEdition:'Primera edición',wPromo:'Promo',unknown:'Sin confirmar'};
@@ -43,5 +43,5 @@ export function internationalPrices(card:Card,variant:string):Price[]{
  return out;
 }
 export function addItem(cart:CartItem[],item:CartItem){return cart.some(x=>x.key===item.key)?cart.map(x=>x.key===item.key?{...x,quantity:x.quantity+1}:x):[...cart,item]}
-export function totals(cart:CartItem[]){return cart.reduce((r,x)=>({...r,[x.price.currency]:r[x.price.currency]+x.price.value*x.quantity}),{CLP:0,USD:0,EUR:0})}
+export function totals(cart:CartItem[]){return cart.reduce((r,x)=>({...r,[x.price.currency]:r[x.price.currency]+x.price.value*x.quantity}),{CLP:0,USD:0,EUR:0,JPY:0})}
 export function csv(cart:CartItem[]){const cell=(v:unknown)=>'"'+String(v??'').replace(/"/g,'""')+'"';return '\uFEFF'+[['Carta','ID','Idioma carta','Variante','Moneda','Precio','Cantidad','Subtotal','Fuente','Idioma precio','Fecha','URL'],...cart.map(x=>[x.name,x.cardId,languages[x.lang],x.variantLabel||variantNames[x.variant]||x.variant,x.price.currency,x.price.value,x.quantity,x.price.value*x.quantity,x.price.source,x.price.language==='unknown'?'No confirmado':languages[x.price.language],x.price.date,x.price.url])].map(row=>row.map(cell).join(';')).join('\r\n')}

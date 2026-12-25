@@ -64,5 +64,7 @@ export const localPrices:Record<string,Price[]>={
 export function related(card:Card,lang:Lang):Result[]{
  if(card.id==='sv06-082'&&lang!=='ja')return [{...fixtures['ja:SV6-049'],lang:'ja'}];
  if(card.id==='SV6-049')return [{...fixtures['en:sv06-082'],lang:'en'}];
+ if(card.id==='30th-064'&&lang!=='ja')return [{...fixtures['ja:M6a-055'],lang:'ja'}];
+ if(card.id==='M6a-055')return [{...fixtures['en:30th-064'],lang:'en'}];
  return [];
 }

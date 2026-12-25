@@ -40,3 +40,25 @@
 @media(max-width:720px){.collector-number{display:inline-block;font-size:.65em;margin:0 0 0 4px}.price-table{font-size:12px}.price-table th,.price-table td{padding:12px 6px}.price-table th:first-child{padding-left:9px;width:35%}.price-table tbody th{font-size:12px}.price-table .market-value{font-size:13px}.price-source{padding:11px;gap:8px}.source-amount strong{font-size:16px}.rate-note span{font-size:11px!important}}
 .summary .rate-note{display:block;padding:12px}
 .summary .grand-total{align-items:center}
+
+/* Japanese price sources v0.1.2 */
+.jp-options{border-bottom:1px solid var(--line);padding-bottom:15px;margin-bottom:16px}
+.jp-link{width:100%;text-decoration:none}
+.jp-provider h3{font-size:16px;margin:0 0 7px;color:#334f47}
+.jp-provider p{margin-bottom:10px}
+.jp-key{margin-bottom:12px}
+.jp-versions{display:grid;gap:8px}
+.jp-version{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:10px;margin:0;background:#f7fbf8}
+.jp-version input{accent-color:var(--teal);width:16px;height:16px;flex:none}
+.jp-version span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}
+.jp-version span:last-child{text-align:right;flex:none}
+.jp-version small{display:block;color:var(--muted);font-weight:400;font-size:11px}
+.jp-manual{margin-top:15px;border-top:1px solid var(--line);padding-top:13px}
+.jp-manual summary{cursor:pointer;font-size:13px;color:var(--teal);font-weight:700}
+.jp-manual label{margin-top:13px}
+.jp-date{padding:9px;border:1px solid var(--line);border-radius:8px;width:100%}
+.jp-reference-note{background:#edf7f2;padding:10px 12px;border-radius:9px;margin:12px 0}
+.jp-reference-note p{margin:0}
+.jp-reference-note button{margin-top:8px}
+.rate-note>div{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:400px){.rate-note>div{grid-template-columns:repeat(2,minmax(0,1fr))}.jp-key button{padding:9px 8px}}
