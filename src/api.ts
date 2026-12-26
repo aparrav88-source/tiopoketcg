@@ -1,3 +1,4 @@
+import {bucketOf,parseGlobalRecord,type GlobalRecord} from './globalPrices';
 import {parseMatchRecord,type MatchRecord} from './market';
 import {productIds} from './images';
 import {familyTargets,isFamilyMatch,type Print} from './comparison';
@@ -17,15 +18,16 @@ async function get<T>(lang:Lang,path:string):Promise<T>{
 }
 const setCache=new Map<Lang,Promise<SetInfo[]>>();
 function sets(lang:Lang){if(!setCache.has(lang))setCache.set(lang,get<SetInfo[]>(lang,'sets').catch(e=>{setCache.delete(lang);throw e}));return setCache.get(lang)!}
+const jpBucket=(code:string)=>[...code].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,0)%16;
 async function japanPrices(card:Card):Promise<Card>{
  const code=card.set.id.toUpperCase();
  if(!/^[A-Z0-9.]{1,24}$/.test(code))return card;
- try{
-  const res=await fetch(asset('data/jp/'+encodeURIComponent(code)+'.json'),{signal:AbortSignal.timeout(6000),cache:'no-store'});
-  if(!res.ok)return card;
-  const listings=parseJapanListings(await res.json(),card);
-  return listings.length?{...card,japanListings:listings}:card;
- }catch{return card}
+ const read=async(path:string)=>{try{const res=await fetch(asset(path),{signal:AbortSignal.timeout(4500),cache:'no-store'});return res.ok?await res.json():null}catch{return null}};
+ const packed=await read('data/jp-catalog/'+jpBucket(code)+'.json');
+ const raw=packed?.schema===1?packed.sets?.[code]:null;
+ let listings=parseJapanListings(raw,card);
+ if(!listings.length){const legacy=await read('data/jp/'+encodeURIComponent(code)+'.json');listings=parseJapanListings(legacy,card)}
+ return listings.length?{...card,japanListings:listings}:card;
 }
 // OCR may misread the printed set badge. Never accept a set code that
 // contradicts the confirmed denominator in the Japanese catalogue.
@@ -62,8 +64,10 @@ export async function search(raw:string,language:Lang|'all'):Promise<{results:Re
    const batches=await Promise.all(eligible.map(s=>get<{cards:Result[]}>(lang,'sets/'+encodeURIComponent(s.id)).then(d=>d.cards.map(c=>({...c,lang,set:s})))));
    items=batches.flat();
   }else{
-   const filter=parsed.number?'localId='+encodeURIComponent(normNumber(parsed.number)):'name='+encodeURIComponent(q);
-   const cards=await get<Result[]>(lang,'cards?'+filter);
+   const filters=parsed.number?[...new Set([parsed.number,normNumber(parsed.number),normNumber(parsed.number).padStart(3,'0')])].map(n=>'localId='+encodeURIComponent(n)):['name='+encodeURIComponent(q)];
+   const fetched=await Promise.allSettled(filters.map(f=>get<Result[]>(lang,'cards?'+f)));
+   if(fetched.every(x=>x.status==='rejected'))throw Error('Catalogue unavailable');
+   const cards=[...new Map(fetched.flatMap(x=>x.status==='fulfilled'?x.value:[]).map(c=>[c.id,c])).values()];
    items=cards.map(c=>({...c,lang,set:all.find(s=>c.id.startsWith(s.id+'-')&&c.id.slice(s.id.length+1)===c.localId)}));
   }
   return items.filter(c=>(!parsed.number||matchesCollector(c,parsed.number,parsed.total))&&(!(code||parsed.total)||eligible.some(s=>s.id===c.set?.id)));
@@ -118,4 +122,30 @@ export async function loadMatchFamily(prints:Print[]):Promise<MatchRecord[]>{
   }catch{return undefined}
  }));
  return results.filter((r):r is MatchRecord=>!!r);
+}
+
+export async function loadGlobalFamily(prints:Print[]):Promise<GlobalRecord[]>{
+ const ids=[...new Set(prints.filter(p=>p.lang!=='ja').flatMap(p=>productIds(p.card)))];
+ const buckets=[...new Set(ids.map(bucketOf))];
+ const replies=await Promise.all(buckets.map(async b=>{
+  try{
+   const r=await fetch(asset('data/tcgplayer/'+b+'.json'),{signal:AbortSignal.timeout(5000),cache:'no-store'});
+   if(!r.ok)return [];
+   const raw=await r.json();if(raw?.schema!==1||!raw.rows)return [];
+   return ids.filter(id=>bucketOf(id)===b).flatMap(id=>{const row=parseGlobalRecord(raw.rows[id],id);return row?[row]:[]});
+  }catch{return []}
+ }));
+ return replies.flat();
+}
+export type RecentCard=Result&{releaseDate?:string;observedAt?:string};
+export type RecentFeed={schema:1;source:'TCGdex';mode:'released'|'observed';checkedAt:string;cards:RecentCard[]};
+export async function loadRecent():Promise<RecentFeed|undefined>{
+ try{
+  const r=await fetch(asset('data/recent.json'),{signal:AbortSignal.timeout(5000),cache:'no-store'});
+  if(!r.ok)return;
+  const d=await r.json() as RecentFeed;
+  if(d?.schema!==1||d.source!=='TCGdex'||!['released','observed'].includes(d.mode)||!Number.isFinite(Date.parse(d.checkedAt))||!Array.isArray(d.cards))return;
+  const cards=d.cards.filter(c=>c&&typeof c.id==='string'&&typeof c.localId==='string'&&typeof c.name==='string'&&['en','ja'].includes(c.lang)&&c.set?.id&&typeof c.set.name==='string').slice(0,5);
+  return {...d,cards};
+ }catch{return undefined}
 }

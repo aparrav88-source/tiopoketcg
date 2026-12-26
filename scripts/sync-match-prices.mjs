@@ -9,7 +9,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const out=path.join(root,'public/data/match'),cache=path.join(root,'.cache/tcgmatch');
-const domain='https://tcgmatch.cl',agent='tiopoketcg/0.1.8 (+https://github.com/aparrav88-source/tiopoketcg)';
+const domain='https://tcgmatch.cl',agent='tiopoketcg/0.1.9 (+https://github.com/aparrav88-source/tiopoketcg)';
 const limit=8;
 const seeds=JSON.parse(await fs.readFile(path.join(root,'scripts/match-seeds.json'),'utf8'));
 const read=async f=>{try{return JSON.parse(await fs.readFile(f,'utf8'))}catch{return null}};
@@ -32,19 +32,19 @@ export function recordFromPage(html,target,fetchedAt=new Date().toISOString()){
  const productId=Number(c.markets?.tcgplayer?.id),number=numberCode(c.cardInfo?.code),setCode=normalize(c.set?.code).toUpperCase(),artist=normalize(c.cardInfo?.artist);
  if(!Number.isSafeInteger(productId)||productId<1||productId!==target.productId||!number||number!==numberCode(target.number)||!setCode||setCode!==target.setCode.toUpperCase()||!artist||target.artist&&artist!==target.artist)throw Error('Card identity mismatch');
  const raw=c.markets?.tcgmatch?.byLanguage;
- if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('No language-specific market table');
+ const g=c.markets?.tcgmatch?.prices;const general=price(g?.market)?{market:price(g.market),low:price(g.low),high:price(g.high)}:undefined;
  const rows=[];
- for(const [language,r] of Object.entries(raw)){
+ for(const [language,r] of Object.entries(raw&&typeof raw==='object'&&!Array.isArray(raw)?raw:{})){
   if(!/^[a-z][a-z0-9 _-]{0,39}$/i.test(language)||/^(?:unknown|other|none|undefined|unspecified|unconfirmed|all|any|not specified)$/i.test(language.trim()))continue;
   const v=r?.prices,market=price(v?.market);
   if(!market)continue; // Never substitute mid or listing price for market.
   // Keep published min and max independently; never invent missing values.
   rows.push({language:language.toLowerCase().trim(),market,low:price(v.low),high:price(v.high)});
  }
- if(!rows.length)throw Error('No valid market values');
+ if(!rows.length&&!general)throw Error('No valid market values');
  const updated=typeof c.updatedAt==='string'&&!Number.isNaN(Date.parse(c.updatedAt))?new Date(c.updatedAt).toISOString():null;
  const printings=Array.isArray(c.markets?.tcgplayer?.printings)?c.markets.tcgplayer.printings.flatMap(p=>typeof p.subTypeName==='string'?[p.subTypeName]:[]):[];
- return {schema:1,productId,catalogId:c._id,number,setCode,artist,sourceUpdated:updated,fetchedAt,printings:[...new Set(printings)],rows};
+ return {schema:1,productId,catalogId:c._id,number,setCode,artist,sourceUpdated:updated,fetchedAt,printings:[...new Set(printings)],rows,general};
 }
 // Only the public paths used by the catalog; fail closed if robots rules change.
 export function robotsAllows(text,pathname){

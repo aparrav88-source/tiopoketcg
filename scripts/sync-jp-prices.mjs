@@ -9,7 +9,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const out=path.join(root,'public/data/jp'), cache=path.join(root,'.cache/tcgcsv-jp');
-const api='https://tcgcsv.com/tcgplayer/85', agent='tiopoketcg/0.1.4 (+https://github.com/aparrav88-source/tiopoketcg)';
+const api='https://tcgcsv.com/tcgplayer/85', agent='tiopoketcg/0.1.9 (+https://github.com/aparrav88-source/tiopoketcg)';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const safeCode=v=>typeof v==='string'&&/^[a-z0-9.]{1,24}$/i.test(v)?v.toUpperCase():null;
 const positive=v=>typeof v==='number'&&Number.isFinite(v)&&v>0?v:null;
@@ -90,7 +90,7 @@ async function main(){
    if(!Object.keys(record.cards).length){console.log(code,'no safely matched card numbers; keeping prior snapshot');continue}
    await writeJSON(path.join(out,name),record);await writeJSON(path.join(cache,name),record);success++;
    console.log(code,Object.keys(record.cards).length,'cards');
-  }catch(e){console.warn(code,e.message);failed++;if(e.status===429){stop=true;break}}
+  }catch(e){console.warn(code,e.message);failed++;if([401,403,429].includes(e.status)){stop=true;break}}
  }
  // Set complete only for an unrestricted, successful pass; partial runs never hide gaps.
  await writeJSON(path.join(cache,'sync-meta.json'),{sourceUpdated:date,complete:!chosen&&!fixtureDir&&!failed&&!stop,success,failed});

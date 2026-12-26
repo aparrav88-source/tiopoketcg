@@ -4,7 +4,7 @@ import {printedNumbers,matchesCollector} from './printedNumbers.ts';
 import type {Member,Option,Print,Quote} from './comparison.ts';
 
 export type MatchRow={language:string;market:number;low?:number;high?:number};
-export type MatchRecord={schema:1;productId:number;catalogId:number;number:string;setCode:string;artist:string;sourceUpdated:string|null;fetchedAt:string;printings:string[];rows:MatchRow[]};
+export type MatchRecord={schema:1;productId:number;catalogId:number;number:string;setCode:string;artist:string;sourceUpdated:string|null;fetchedAt:string;printings:string[];rows:MatchRow[];general?:{market:number;low?:number;high?:number}};
 const providerCodes:Record<string,string>={english:'en',spanish:'es',japanese:'ja',korean:'ko',french:'fr',german:'de',italian:'it',portuguese:'pt',chinese:'zh','simplified chinese':'zh-Hans','traditional chinese':'zh-Hant','chinese simplified':'zh-Hans','chinese traditional':'zh-Hant',thai:'th',indonesian:'id',russian:'ru',polish:'pl',dutch:'nl',vietnamese:'vi',malay:'ms',filipino:'fil',arabic:'ar','latin american spanish':'es-mx','spanish latin america':'es-mx'};
 const forbidden=/^(?:unknown|other|none|undefined|unspecified|unconfirmed|all|any|not specified|sin confirmar|unspecified language)$/i;
 const display=new Intl.DisplayNames(['es'],{type:'language',fallback:'none'});
@@ -38,7 +38,8 @@ export function parseMatchRecord(raw:unknown,expectedProduct:number):MatchRecord
   if(seen.has(code)){duplicates.add(code);continue}seen.add(code);
   rows.push({language:row.language,market:row.market,low:positive(row.low)?row.low:undefined,high:positive(row.high)?row.high:undefined});
  }
- return {...r,printings:r.printings.filter(x=>typeof x==='string'),rows:rows.filter(x=>!duplicates.has(marketCode(x.language)!))};
+ const g=r.general;const general=g&&positive(g.market)?{market:g.market,low:positive(g.low)?g.low:undefined,high:positive(g.high)?g.high:undefined}:undefined;
+ return {...r,general,printings:r.printings.filter(x=>typeof x==='string'),rows:rows.filter(x=>!duplicates.has(marketCode(x.language)!))};
 }
 const labelPrinting=(v:string)=>({'normal':'Normal','holofoil':'Holofoil','foil':'Holofoil','reverse holofoil':'Reverse Holo','reverse holo':'Reverse Holo','1st edition':'Primera edición','first edition':'Primera edición'} as Record<string,string>)[v.trim().toLowerCase()];
 export function recordMatchesCard(r:MatchRecord,card:Card){
@@ -49,7 +50,7 @@ export function recordMatchesCard(r:MatchRecord,card:Card){
  if(mappedSet&&mappedSet!==card.set.id)return false;
  return productIds(card).includes(r.productId)&&matchesCollector(card,n,total)&&(!card.illustrator||card.illustrator.trim().normalize('NFC')===r.artist);
 }
-function supportsVariant(r:MatchRecord,m:Member){
+export function supportsVariant(r:MatchRecord,m:Member){
  const c=m.print.card;
  if(!recordMatchesCard(r,c)||!productIds(c,m.variant).includes(r.productId))return false;
  const d=c.variants_detailed?.find(x=>'detail:'+x.variantId===m.variant);

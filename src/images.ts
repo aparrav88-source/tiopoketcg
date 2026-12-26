@@ -14,7 +14,9 @@ export function productIds(card:ImageCard,variant?:string){
  const special=card.variants_detailed?.find(x=>'detail:'+x.variantId===variant);
  const pricing=(special?special.pricing:card.pricing)?.tcgplayer;
  const entries=variant?(keys[canonicalType(special?.type||variant)]?[pricing?.[keys[canonicalType(special?.type||variant)]]]:[]):Object.values(pricing||{});
- const detailed=(card.variants_detailed||[]).filter(d=>variant?special?d.variantId===special.variantId:canonicalType(d.type)===variant&&!d.foil: true).map(d=>d.thirdParty?.tcgplayer);
+ const list=card.variants_detailed||[];
+ const plain=list.filter(d=>canonicalType(d.type)===variant&&!d.foil&&!d.stamp?.length&&d.size?.toLowerCase()!=='jumbo'&&!d.subtype);
+ const detailed=list.filter(d=>variant?special?d.variantId===special.variantId:plain.length?plain.includes(d):canonicalType(d.type)===variant&&!d.foil&&d.size?.toLowerCase()!=='jumbo'&&!d.subtype&&list.filter(x=>canonicalType(x.type)===variant).length===1:true).map(d=>d.thirdParty?.tcgplayer);
  return [...new Set([...entries.map(x=>(x as TCGPrice|undefined)?.productId),...detailed].filter((id):id is number=>typeof id==='number'&&Number.isSafeInteger(id)&&id>0))];
 }
 export function imageCandidates(card:ImageCard,lang:Lang,variant?:string,small=false,local?:string,alternatives:Member[]=[],savedProduct?:number):Candidate[]{

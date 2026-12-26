@@ -6,11 +6,11 @@ export type SetInfo={id:string;name:string;cardCount?:{official:number;total:num
 export type TCGPrice={marketPrice?:number;lowPrice?:number;highPrice?:number;productId?:number};
 export type Pricing={tcgplayer?:({unit:string;updated:string}&Record<string,unknown>)|null;cardmarket?:({unit:string;updated:string;idProduct:number}&Record<string,unknown>)|null};
 export type JapaneseListing={productId:number;name:string;printing:string;market:number|null;low:number|null;high:number|null;date:string};
-export type Card=Brief&{japanListings?:JapaneseListing[];set:SetInfo;illustrator?:string;rarity?:string;variants?:Record<string,boolean>;variants_detailed?:{type:string;subtype?:string;foil?:string;stamp?:string[];variantId:string;pricing?:Pricing;thirdParty?:{tcgplayer?:number}}[];pricing?:Pricing;dexId?:number[]};
+export type Card=Brief&{japanListings?:JapaneseListing[];set:SetInfo;illustrator?:string;rarity?:string;variants?:Record<string,boolean>;variants_detailed?:{type:string;subtype?:string;size?:string;foil?:string;stamp?:string[];variantId:string;pricing?:Pricing;thirdParty?:{tcgplayer?:number}}[];pricing?:Pricing;dexId?:number[]};
 export type Result=Brief&{lang:Lang;set?:SetInfo;sample?:boolean};
 export type Price={id:string;currency:Currency;value:number;source:string;url:string;date:string;language:string;label:string;variant:string;low?:number;high?:number;scope?:'card'|'edition';productId?:number};
 export type CartItem={key:string;name:string;cardId:string;image?:string;lang:string;catalogLang?:Lang;variant:string;variantLabel?:string;price:Price;quantity:number};
-export const aliases:Record<string,string>={TWM:'sv06',CEL:'cel25',CCC:'cel25cc',BS:'base1','30C':'30th',PAL:'sv02',SVI:'sv01',OBF:'sv03',MEW:'sv03.5',PAR:'sv04',PAF:'sv04.5',TEF:'sv05',SFA:'sv06.5',SCR:'sv07',SSP:'sv08',PRE:'sv08.5',JTG:'sv09',DRI:'sv10',BLK:'sv10.5b',WHT:'sv10.5w',SVP:'svp'};
+export const aliases:Record<string,string>={TWM:'sv06',CEL:'cel25',CCC:'cel25cc',BS:'base1',DLR:'me06','30C':'30th',PAL:'sv02',SVI:'sv01',OBF:'sv03',MEW:'sv03.5',PAR:'sv04',PAF:'sv04.5',TEF:'sv05',SFA:'sv06.5',SCR:'sv07',SSP:'sv08',PRE:'sv08.5',JTG:'sv09',DRI:'sv10',BLK:'sv10.5b',WHT:'sv10.5w',SVP:'svp'};
 export const normNumber=(v:string)=>v.toUpperCase().replace(/^(\D*)0+(?=\d)/,'$1');
 export function parseQuery(raw:string){
  const s=raw.toUpperCase().trim().replace(/\s*\/\s*/g,'/');
@@ -67,10 +67,10 @@ export function variants(card:Card){
   // The broad holo/first-edition flags overlap the enumerated physical subtypes.
   base=base.filter(v=>!subtyped.has(v)&&!(v==='firstEdition'&&differentiated.some(d=>d.stamp?.some(firstEditionStamp))));
  }
- const extra=details.filter(d=>subtyped.has(canonicalType(d.type))||d.foil||d.stamp?.length&&base.length>1).map(d=>'detail:'+d.variantId);
+ const extra=details.filter(d=>subtyped.has(canonicalType(d.type))||d.foil||d.size?.toLowerCase()==='jumbo'||d.stamp?.length&&(base.length>1||details.some(o=>o.variantId!==d.variantId&&canonicalType(o.type)===canonicalType(d.type)))).map(d=>'detail:'+d.variantId);
  const result=[...new Set([...base,...extra])];return result.length?result:['unknown'];
 }
-export const canonicalType=(x:string)=>({'básico':'normal','basico':'normal','reversa':'reverse','reverso':'reverse','holográfica':'holo','holofoil':'holo'} as Record<string,string>)[x.toLowerCase()]||x.toLowerCase();
+export const canonicalType=(x:string)=>({'básico':'normal','basico':'normal','reversa':'reverse','reverso':'reverse','holográfica':'holo','holofoil':'holo',firstedition:'firstEdition',wpromo:'wPromo'} as Record<string,string>)[x.toLowerCase()]||x.toLowerCase();
 export function variantLabel(card:Card,v:string){
  const listing=card.japanListings?.find(x=>listingId(x)===v);
  if(listing){const label=japaneseListingLabel(listing);return card.japanListings!.filter(x=>japaneseListingLabel(x)===label).length>1?label+' · '+listing.productId:label;}
@@ -79,20 +79,20 @@ export function variantLabel(card:Card,v:string){
  const first=d.stamp?.some(firstEditionStamp);
  const subtype=d.subtype?canonicalSubtype(d.subtype):undefined;
  const subtypeLabel=({'unlimited':'Ilimitada','shadowless':'Sin sombra','copyright1999-2000':'Copyright 1999-2000'} as Record<string,string>)[subtype||'']||d.subtype;
- const stamps=d.stamp?.map(x=>firstEditionStamp(x)?'Primera edición':x).join(', ');
- return [variantNames[canonicalType(d.type)]||d.type,d.foil?.toLowerCase()==='pokeball'?'Poké Ball':d.foil?.toLowerCase()==='masterball'?'Master Ball':d.foil?.toLowerCase(),first?undefined:subtypeLabel,stamps].filter(Boolean).join(' · ');
+ const stamps=d.stamp?.map(x=>firstEditionStamp(x)?'Primera edición':/^(set logo|logo de expansion|logo de set|logo de la expansion)$/i.test(normalized(x))?'Sello de edición':x).join(', ');
+ return [variantNames[canonicalType(d.type)]||d.type,d.foil?.toLowerCase()==='pokeball'?'Poké Ball':d.foil?.toLowerCase()==='masterball'?'Master Ball':d.foil?.toLowerCase(),first?undefined:subtypeLabel,stamps,d.size?.toLowerCase()==='jumbo'?'Jumbo':undefined].filter(Boolean).join(' · ');
 }
 export const variantNames:Record<string,string>={normal:'Normal',holo:'Holofoil',reverse:'Reverse Holo',firstEdition:'Primera edición',wPromo:'Promo',unknown:'Sin confirmar'};
 export function internationalPrices(card:Card,variant:string):Price[]{
  if(card.japanListings?.length){
   const listing=card.japanListings.find(x=>listingId(x)===variant);
   if(!listing||listing.market===null)return [];
-  return [{id:listingId(listing),currency:'USD',value:listing.market,source:'TCGplayer',url:'https://www.tcgplayer.com/product/'+listing.productId,date:listing.date,language:'ja',label:'Precio de mercado · '+japaneseListingLabel(listing)+' · catálogo Pokémon Japan · respaldo diario TCGCSV',variant,low:listing.low??undefined,high:listing.high??undefined}];
+  return [{id:listingId(listing),currency:'USD',value:listing.market,source:'TCGplayer',url:'https://www.tcgplayer.com/product/'+listing.productId,date:listing.date,language:'ja',label:'Precio de mercado · '+japaneseListingLabel(listing)+' · catálogo Pokémon Japan · respaldo diario TCGCSV',variant,productId:listing.productId,low:listing.low??undefined,high:listing.high??undefined}];
  }
  const out:Price[]=[]; const special=card.variants_detailed?.find(x=>'detail:'+x.variantId===variant);const p=special?special.pricing:card.pricing; if(!p) return out;
  const t=p.tcgplayer; const key=({normal:'normal',holo:'holofoil',reverse:'reverse-holofoil',firstEdition:'1st-edition',wPromo:'w-promo'} as Record<string,string>)[canonicalType(special?.type||variant)];
  const item=t&&key?t[key] as TCGPrice|undefined:undefined;
- if(t&&t.unit==='USD'&&item&&typeof item.marketPrice==='number'&&Number.isFinite(item.marketPrice)&&item.marketPrice>0)out.push({id:'tcg-'+key,currency:'USD',value:item.marketPrice,source:'TCGplayer',url:item.productId?'https://www.tcgplayer.com/product/'+item.productId:'https://www.tcgplayer.com/',date:t.updated,language:'unknown',label:'Precio de mercado · idioma no confirmado · datos vía TCGdex',variant,low:item.lowPrice,high:item.highPrice});
+ if(t&&t.unit==='USD'&&typeof t.updated==='string'&&Number.isFinite(Date.parse(t.updated))&&item&&typeof item.productId==='number'&&Number.isSafeInteger(item.productId)&&item.productId>0&&typeof item.marketPrice==='number'&&Number.isFinite(item.marketPrice)&&item.marketPrice>0)out.push({id:'tcg-'+key,currency:'USD',value:item.marketPrice,source:'TCGplayer',url:item.productId?'https://www.tcgplayer.com/product/'+item.productId:'https://www.tcgplayer.com/',date:t.updated,language:'unknown',label:'Precio de mercado · idioma no confirmado · datos vía TCGdex',variant,productId:item.productId,low:item.lowPrice,high:item.highPrice});
  return out;
 }
 export function addItem(cart:CartItem[],item:CartItem){return cart.some(x=>x.key===item.key)?cart.map(x=>x.key===item.key?{...x,quantity:x.quantity+1}:x):[...cart,item]}

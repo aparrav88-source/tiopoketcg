@@ -1,45 +1,46 @@
-# tiopoketcg — v0.1.8 Alpha
+# tiopoketcg — v0.1.9 Alpha
 
-Aplicación web estática React, TypeScript y Vite para identificar y consultar valores de cartas Pokémon TCG. Destino: aparrav88-source/tiopoketcg en GitHub Pages. Conserva cámara móvil, OCR, carga de imagen, búsqueda, variantes, carrito persistente, exportación CSV y PWA.
+Aplicación web estática React, TypeScript y Vite para identificar y consultar valores de cartas Pokémon TCG. Repositorio de destino: aparrav88-source/tiopoketcg. Conserva cámara móvil, OCR, imágenes, búsqueda, variantes, carrito persistente, CSV, PWA y estilo turquesa.
 
-## Actualización desde v0.1.6 o v0.1.7
+## Instalar la actualización
 
 1. Descarga y descomprime el ZIP. Abre https://github.com/aparrav88-source/tiopoketcg/upload/main
-2. Arrastra los archivos y carpetas de la raíz del ZIP al repositorio (no la carpeta que los contiene). Confirma en main.
-3. Importante: verifica https://github.com/aparrav88-source/tiopoketcg/blob/main/.github/workflows/deploy.yml. Debe incluir «Sincronizar referencias públicas TCGmatch». Si GitHub no subió la carpeta oculta .github, abre ese archivo, pulsa el lápiz, pega el contenido de docs/deploy-v0.1.6.yml incluido en el ZIP, y confirma los cambios.
-4. Abre Actions y espera que termine «Publicar en GitHub Pages». Si se requiere, ejecuta Run workflow en esa acción.
-5. Abre https://aparrav88-source.github.io/tiopoketcg/ y comprueba el pie v0.1.8 Alpha. Si la PWA muestra una versión antigua, ciérrala y vuelve a abrir o recarga la web.
+2. Arrastra **el contenido** del ZIP (archivos y carpetas, no la carpeta exterior). Conserva rutas y carpetas. Confirma los cambios en main. Si el navegador omite la carpeta oculta .github, sigue el paso siguiente.
+3. Abre https://github.com/aparrav88-source/tiopoketcg/blob/main/.github/workflows/deploy.yml, pulsa el lápiz y reemplaza el contenido completo por el de docs/deploy-v0.1.9.yml del ZIP. Si ya está actualizado, no es necesario repetirlo. Confirma en main.
+4. En Actions, abre «Publicar en GitHub Pages» y espera que termine en verde. Si no se inicia, usa Run workflow. La primera sincronización puede tardar varios minutos. Si alguna fuente externa falla, se mantienen los últimos datos comprobados con su fecha.
+5. Abre https://aparrav88-source.github.io/tiopoketcg/; comprueba el pie v0.1.9 Alpha. Recarga o vuelve a abrir la PWA si conserva la versión anterior.
 
-No crear otro repositorio, ni subir node_modules, dist, archivos privados o cachés. No se modifica la configuración existente de GitHub Pages.
+No crear otro repositorio ni subir node_modules, dist, cachés o claves. El ZIP es una actualización acumulativa de v0.1.8; no elimina el carrito del dispositivo.
 
-## Consultar precios
+## Qué cambia en el catálogo
 
-- Si varias colecciones comparten el número impreso, selecciona la edición adecuada. Las 25 reediciones de Celebrations: Classic Collection tienen un índice verificado de numeración física separado de sus ID internos. Busca 4/102 para ver ambas ediciones de Charizard o CCC 4/102 para la reedición.
+La búsqueda sigue consultando los catálogos públicos TCGdex inglés, español europeo, español latinoamericano y japonés. El respaldo TCGplayer ya no se limita a cartas de ejemplo.
 
-- Busca o escanea una carta y selecciona su variante solo si existe más de una. Cuando hay un único acabado registrado, se muestra como texto y se consultan los precios automáticamente. La tabla presenta español, inglés y japonés, y añade todos los demás idiomas que consten en las fuentes para esa carta.
-- TCGmatch es la fuente preferente. Sus valores numéricos publicados por idioma (mínimo, mercado y máximo) se obtienen de las fichas públicas del catálogo, no de una API privada. Se conserva el valor de mercado publicado; nunca se sustituye por la mediana o una oferta individual.
-- TCGplayer es el respaldo cuando hay una referencia con idioma verificado. Se conservan los datos japoneses de TCGplayer Pokémon Japan distribuidos por TCGCSV. Los importes USD se convierten a CLP con Frankfurter y fecha/tasa visible. Las referencias TCGplayer de idioma indeterminado ya no aparecen.
-- Cuando TCGmatch no desglosa sus precios por acabado, el valor se señala explícitamente como referencia de carta, no como precio exacto de la variante. Si la variante/producto no corresponde, se deja sin dato. Los precios y el significado de una referencia general se mantienen en carrito y CSV.
-- Los guiones significan que no hay datos verificables disponibles en la aplicación. Si no existe una ficha TCGmatch sincronizada, se distingue de una ficha cuya variante o idioma no tiene precios. No se inventan mínimos/máximos ni se mezclan ediciones o idiomas.
-- Las antiguas referencias de ingreso manual y de idioma indeterminado se conservan como cartas/cantidades del carrito, sin valorización ni precio exportado. No se borra el historial del navegador.
-- La imagen se comprueba mediante TCGdex o TCGplayer por producto; las imágenes de respaldo pueden no reproducir el acabado específico. Se mantiene la identidad gráfica propia y no se usa el logo de terceros.
+- Exportación de todos los grupos de la categoría Pokémon de TCGplayer distribuidos por TCGCSV: 222 de 222 colecciones procesadas, 27.838 productos con número y referencia de mercado positiva, según captura del 25-12-2026. Se empaqueta en 32 archivos estáticos que se consultan por ID de producto exacto; no se descarga todo el catálogo en el teléfono. La edición, número físico y acabado se validan. El respaldo se actualiza diariamente.
+- Pokémon Japan: 123 coincidencias únicas de código de colección entre TCGdex y TCGplayer; 120 colecciones con coincidencias de numeración verificadas, 11.698 números de carta con precio de alguna variante. Tres colecciones no admitieron una correspondencia segura. Se incluyen 16 archivos agrupados para carga inicial; el workflow actualiza sus datos diariamente.
+- TCGdex también proporciona las referencias agregadas de TCGplayer en el detalle de una carta, con identificador de producto, fecha y moneda; se usan cuando corresponden y son más recientes.
+- La tabla jamás atribuye una referencia agregada a un idioma. Cuando no hay precios específicos por idioma pero sí un precio general de la variante, aparece un bloque separado con su fuente, fecha, mínimo, mercado y máximo cuando existan; el USD se convierte a CLP con el tipo de cambio de referencia visible. El valor general no se suma al carrito, porque no certifica el idioma. La tabla mantiene guiones en las filas que no tienen valor confirmado.
+- Se respeta TCGmatch como primera fuente para los valores por idioma, con respaldo TCGplayer. Sus fichas públicas siguen sincronizándose de manera incremental, sin claves, servidor ni API privada. Actualmente hay 16 referencias locales incluidas; no se afirma cobertura total de TCGmatch. La documentación oficial https://developers.tcgmatch.cl/ indica un plan gratuito de 1.000 créditos mensuales y no incluye desglose de precios por idioma. El precio general por carta consume 3 créditos cuando está disponible. Para cubrir todo su catálogo de manera automática por idioma hace falta acceso autorizado a un feed amplio.
+- Los guiones no equivalen a precio cero. Se mantienen si no hay precio verificable para esa impresión, variante o idioma, cuando el producto no puede identificarse con certeza o cuando el proveedor falla.
+- Se conservan las correcciones de la numeración de Celebrations: Classic Collection, las variantes físicas diferenciadas, las imágenes alternativas de TCGdex/TCGplayer, el carrito y CSV. Las referencias de carrito no autorizadas de versiones anteriores se excluyen de la valorización sin borrar la colección.
 
-## Actualización automática gratuita
+## Novedades en Inicio
 
-El workflow conserva la sincronización diaria de TCGplayer Japan y añade la lectura acotada de fichas públicas TCGmatch una vez al día. Se incluyen 16 referencias verificadas de arranque, incluidas las cuatro cartas de prueba. El proceso descubre enlaces públicos de ediciones (hasta dos páginas por ejecución) y actualiza hasta siete fichas prioritarias y ocho adicionales, con espera entre cada petición y caché. Se priorizan nuevos registros o los más antiguos; se detiene ante bloqueo o limitación de acceso. Se comprueba robots.txt; no se llama a rutas /api ni a fuentes privadas, no se requiere clave, cuenta o servidor.
+Inicialmente se muestran cinco cartas del lanzamiento más reciente verificado entre los catálogos TCGdex en inglés y japonés. No se afirma que esas cinco sean los últimos registros creados por el proveedor. El historial toma una línea base de ambos catálogos completos; la tarea diaria detecta IDs nuevos, conserva las cinco incorporaciones más recientes observadas y completa con lanzamientos si faltan. Los registros nuevos muestran la fecha de detección. No existe una lista cronológica de incorporaciones de TCGmatch verificada y accesible para esta integración; no se inventa. Las cartas de prueba se mantienen disponibles.
 
-La aplicación descarga los archivos estáticos de su propio GitHub Pages. Si un proveedor no responde, se mantiene el último dato comprobado, con fecha de captura. La cobertura de TCGmatch se amplía gradualmente y no incluye todo el catálogo desde el primer día. El servicio público puede cambiar, por lo que no es una integración oficial de API ni ofrece tiempo real o garantía de disponibilidad. Si se necesitara cobertura completa o mayor frecuencia, se debe acordar un canal autorizado con TCGmatch.
+## Automatización gratuita
+
+El workflow de GitHub Pages se ejecuta diariamente, también al publicar cambios o manualmente. Usa caché para conservar el último dato y evitar repetir las peticiones cuando el proveedor no ha actualizado el export. TCGCSV se consulta únicamente desde el proceso de compilación, no desde el navegador. Se detiene ante limitaciones de acceso. El sitio sigue siendo estático; no necesita servidor de pago. Los valores tienen su fecha de fuente y no se presentan como tiempo real.
 
 ## Desarrollo local
 
     npm ci
     npm test
-    npm run dev
     npm run build
     npm run preview
 
 Node.js 22.13+ y npm. No abrir index.html con doble clic.
 
-Para una sincronización local controlada: node scripts/sync-match-prices.mjs. No repetir consultas si ya se ejecutaron ese día. Ver docs/VALIDACION-v0.1.6.md para registro anterior y limitaciones. Ver docs/VALIDACION-v0.1.8.md para la corrección de Charizard y numeración de las 25 reediciones de Celebrations: Classic Collection.
+Scripts: sync-tcgplayer-catalog.mjs (todas las colecciones occidentales disponibles), sync-jp-prices.mjs y pack-jp-prices.mjs (Japón), sync-recent.mjs (novedades), sync-match-prices.mjs (referencias locales acotadas). No repetir las consultas el mismo día. Ver docs/VALIDACION-v0.1.9.md.
 
-Proyecto independiente, no afiliado a Pokémon, TCGmatch ni TCGplayer. No realiza compras. El logo y fotografías de prueba son los aportados por el usuario. 
+Proyecto independiente, no afiliado a Pokémon, TCGdex, TCGmatch ni TCGplayer. No realiza compras. El logo y las fotografías de prueba son del usuario.
