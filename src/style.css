@@ -82,3 +82,5 @@
 .print-info p{margin:7px 0 0}
 .quote-date{white-space:normal;overflow-wrap:normal}
 @media(max-width:720px){.visual-panel{padding:12px}.visual-panel .card-image{width:166px;height:232px}}
+/* v0.1.6 — published market data, one row per available language */
+.scope-note{display:block;font-size:10px;font-weight:400;color:#75634e;line-height:1.25;margin-top:4px}

@@ -1,73 +1,43 @@
-# tiopoketcg — v0.1.5 Alpha
+# tiopoketcg — v0.1.6 Alpha
 
-Aplicación web estática React + TypeScript + Vite para identificar y valorizar cartas Pokémon TCG. Destino: repositorio público aparrav88-source/tiopoketcg. No requiere servidor propio.
+Aplicación web estática React, TypeScript y Vite para identificar y consultar valores de cartas Pokémon TCG. Destino: aparrav88-source/tiopoketcg en GitHub Pages. Conserva cámara móvil, OCR, carga de imagen, búsqueda, variantes, carrito persistente, exportación CSV y PWA.
 
-## Actualizar en GitHub Pages
+## Actualización desde v0.1.4/v0.1.5
 
-1. Descarga y descomprime el ZIP de actualización.
-2. Abre https://github.com/aparrav88-source/tiopoketcg/upload/main
-3. Arrastra su contenido y confirma los cambios en la rama main; conserva las rutas.
-4. En Actions revisa que termine en verde. Abre https://aparrav88-source.github.io/tiopoketcg/
+1. Descarga y descomprime el ZIP. Abre https://github.com/aparrav88-source/tiopoketcg/upload/main
+2. Arrastra los archivos y carpetas de la raíz del ZIP al repositorio (no la carpeta que los contiene). Confirma en main.
+3. Importante: verifica https://github.com/aparrav88-source/tiopoketcg/blob/main/.github/workflows/deploy.yml. Debe incluir «Sincronizar referencias públicas TCGmatch». Si GitHub no subió la carpeta oculta .github, abre ese archivo, pulsa el lápiz, pega el contenido de docs/deploy-v0.1.6.yml incluido en el ZIP, y confirma los cambios.
+4. Abre Actions y espera que termine «Publicar en GitHub Pages». Si se requiere, ejecuta Run workflow en esa acción.
+5. Abre https://aparrav88-source.github.io/tiopoketcg/ y comprueba el pie v0.1.6 Alpha. Si la PWA muestra una versión antigua, ciérrala y vuelve a abrir o recarga la web.
 
-No crees otro repositorio ni subas node_modules o dist. El ZIP v0.1.5 es una actualización sobre v0.1.4. No es necesario volver a configurar GitHub Pages ni el workflow existente.
+No crear otro repositorio, ni subir node_modules, dist, archivos privados o cachés. No se modifica la configuración existente de GitHub Pages.
 
-## Uso y fuentes
+## Consultar precios
 
-- Escanea una carta con cámara móvil, sube una imagen o busca por código y numeración.
-- Identifica idioma (inglés, español o japonés), edición y variante mediante el catálogo TCGdex. Sigue siendo necesario para la identidad e imágenes de la carta. No se muestran precios de otros proveedores obtenidos en el mismo catálogo.
-- **Mercado internacional: TCGplayer.** Se usan exclusivamente sus referencias disponibles mediante TCGdex con fecha y valor original; conversión USD/CLP por Frankfurter. La API directa de TCGplayer no concede nuevas claves actualmente. Cuando el idioma del precio no esté confirmado, se identifica esa limitación y se solicita aceptación antes de valorizar. No se asigna un valor al idioma japonés si no existe un precio para esa impresión.
-- **Mercado Chile: TCGmatch.** Se abre la ficha externa exacta de las cartas de prueba (Alakazam 082/167 y Mewtwo ex 064/128), o el catálogo en otros casos. El usuario puede registrar localmente un valor CLP consultado, con fecha y confirmación de edición, número, idioma y variante. No es una integración automática ni un dato verificado por esta aplicación; no se extraen precios del sitio.
-- Ya no se presentan precios de otros sitios, incluidas las fuentes añadidas en v0.1.2. Si existían cartas en el carrito con otras referencias, las cartas y cantidades se conservan, pero los valores anteriores quedan excluidos de visualización, totales y CSV.
-- El carrito contiene referencias seleccionadas, no realiza compras. Permite cambiar cantidades, eliminar cartas y exportar CSV.
-- PWA: la aplicación se puede instalar desde el navegador móvil. Se necesita conexión para refrescar catálogo y precios.
+- Busca o escanea una carta y selecciona únicamente su variante. La tabla presenta español, inglés y japonés, y añade todos los demás idiomas que consten en las fuentes para esa carta.
+- TCGmatch es la fuente preferente. Sus valores numéricos publicados por idioma (mínimo, mercado y máximo) se obtienen de las fichas públicas del catálogo, no de una API privada. Se conserva el valor de mercado publicado; nunca se sustituye por la mediana o una oferta individual.
+- TCGplayer es el respaldo cuando hay una referencia con idioma verificado. Se conservan los datos japoneses de TCGplayer Pokémon Japan distribuidos por TCGCSV. Los importes USD se convierten a CLP con Frankfurter y fecha/tasa visible. Las referencias TCGplayer de idioma indeterminado ya no aparecen.
+- Cuando TCGmatch no desglosa sus precios por acabado, el valor se señala explícitamente como referencia de carta, no como precio exacto de la variante. Si la variante/producto no corresponde, se deja sin dato. Los precios y el significado de una referencia general se mantienen en carrito y CSV.
+- Los guiones significan que no hay datos verificables disponibles. No se inventan mínimos/máximos ni se mezclan ediciones o idiomas.
+- Las antiguas referencias de ingreso manual y de idioma indeterminado se conservan como cartas/cantidades del carrito, sin valorización ni precio exportado. No se borra el historial del navegador.
+- La imagen se comprueba mediante TCGdex o TCGplayer por producto; las imágenes de respaldo pueden no reproducir el acabado específico. Se mantiene la identidad gráfica propia y no se usa el logo de terceros.
+
+## Actualización automática gratuita
+
+El workflow conserva la sincronización diaria de TCGplayer Japan y añade la lectura acotada de fichas públicas TCGmatch una vez al día. Se incluyen 13 referencias verificadas de arranque, incluidas las cuatro cartas de prueba. El proceso descubre enlaces públicos de ediciones (hasta dos páginas por ejecución) y actualiza hasta cuatro fichas prioritarias y ocho adicionales, con espera entre cada petición y caché. Se priorizan nuevos registros o los más antiguos; se detiene ante bloqueo o limitación de acceso. Se comprueba robots.txt; no se llama a rutas /api ni a fuentes privadas, no se requiere clave, cuenta o servidor.
+
+La aplicación descarga los archivos estáticos de su propio GitHub Pages. Si un proveedor no responde, se mantiene el último dato comprobado, con fecha de captura. La cobertura de TCGmatch se amplía gradualmente y no incluye todo el catálogo desde el primer día. El servicio público puede cambiar, por lo que no es una integración oficial de API ni ofrece tiempo real o garantía de disponibilidad. Si se necesitara cobertura completa o mayor frecuencia, se debe acordar un canal autorizado con TCGmatch.
 
 ## Desarrollo local
 
-Requisitos: Node.js 22.13+ y npm.
+    npm ci
+    npm test
+    npm run dev
+    npm run build
+    npm run preview
 
-```bash
-npm ci
-npm test
-npm run dev
-npm run build
-npm run preview
-```
+Node.js 22.13+ y npm. No abrir index.html con doble clic.
 
-No abrir index.html con doble clic. La cámara y los módulos requieren HTTP local o HTTPS.
+Para una sincronización local controlada: node scripts/sync-match-prices.mjs. No repetir consultas si ya se ejecutaron ese día. Ver docs/VALIDACION-v0.1.6.md para registro y limitaciones.
 
-## Verificación y limitaciones
-
-Ver docs/VALIDACION-v0.1.5.md. TCGdex y las imágenes del catálogo pertenecen a sus respectivos titulares. Proyecto independiente no afiliado con Pokémon, TCGmatch ni TCGplayer. El logo y las fotografías de prueba fueron aportados por el usuario. No se incluyen claves privadas.
-
-El tipo de cambio se actualiza cuando hay conexión; si falla se señala la tasa de respaldo. Se conservan datos reales del catálogo consultados el 25/12/2026 como respaldo, no como consulta en vivo.
-
-## v0.1.4 — precios del catálogo Pokémon Japan
-
-El mercado internacional sigue siendo exclusivamente TCGplayer. Para las impresiones japonesas se añade un respaldo diario de su categoría Pokémon Japan (ID 85) mediante TCGCSV, un servicio que exporta la API de TCGplayer y permite el uso de sus datos bajo sus pautas. No se consulta desde el navegador; GitHub Actions sincroniza los archivos estáticos. No se necesita servidor ni clave.
-
-- Los datos se enlazan por código exacto de colección, categoría Pokémon Japan y número impreso con su denominador. Si alguno no concuerda, no hay precio asignado.
-- Cada producto y acabado tiene una referencia independiente. Se exige selección en cartas japonesas con varias variantes; Poké Ball y Master Ball nunca se fusionan.
-- Los dos conjuntos SV2A y M6A están incluidos como respaldo real del 25/12/2026. Cuando el nuevo workflow se ejecute, buscará otras colecciones japonesas con códigos y numeración compatibles; la cobertura completa no está garantizada. Si falla la sincronización, se mantienen los respaldos de la última ejecución exitosa disponibles.
-- La fuente del mercado sigue siendo TCGplayer; TCGCSV solo es el canal de su exportación diaria. TCGmatch conserva el mismo funcionamiento de v0.1.3.
-- La lectura OCR se ha ajustado para buscar primero el código en la franja inferior y comparar varias detecciones. Marca “La carta está en japonés” en el escáner si corresponde. Se comprueba la coherencia con el denominador y, si existe una sola colección japonesa de ese tamaño en el catálogo, se propone su código para confirmar. El acabado debe confirmarse manualmente.
-
-### Actualizar el workflow (indispensable para actualización diaria)
-
-La descarga incluye `.github/workflows/deploy.yml` actualizado, `scripts/sync-jp-prices.mjs` y `public/data/jp/`. Carga todas las carpetas y archivos del ZIP y verifica que el archivo en GitHub se actualizó:
-https://github.com/aparrav88-source/tiopoketcg/blob/main/.github/workflows/deploy.yml
-
-Si GitHub omitió la carpeta .github al arrastrar, en el archivo anterior presiona el lápiz (Edit), copia el contenido de `docs/deploy-v0.1.4.yml` incluido en este paquete y confirma los cambios en main. La acción se programa diariamente a las 21:25 UTC, después de la publicación habitual de TCGCSV. La primera sincronización completa puede tardar varios minutos. Los datos de respaldo de las dos colecciones estarán disponibles aun si la sincronización falla.
-
-### Prueba local y documentación
-
-`npm test`, `npm run build`. Consulta docs/VALIDACION-v0.1.4.md para los registros verificados y el procedimiento de prueba. Se puede ejecutar localmente una actualización con `node scripts/sync-jp-prices.mjs`; el script comprueba el timestamp del respaldo y reutiliza los datos de su caché. No repetir llamadas para el mismo respaldo diario.
-
-
-## v0.1.5 — ficha unificada
-
-- Se eliminan los selectores de idioma de impresión y mercado en la ficha; permanecen los idiomas del buscador para identificar el catálogo cuando se necesite. La variante es el único selector de consulta de precios. Si existe una sola variante, se selecciona automáticamente.
-- Una tabla muestra español, inglés y japonés en CLP. Se identifica fuente y fecha por fila; si existen referencias por español de Europa y Latinoamérica se mantienen por separado. No se combinan estadísticas de proveedores ni se inventan mínimos/máximos. TCGplayer se obtiene automáticamente desde los canales ya configurados; TCGmatch sigue siendo un registro manual opcional, ahora persistente por edición, idioma y acabado.
-- Las referencias TCGplayer cuyo idioma no esté confirmado aparecen en una fila independiente y no se repiten por traducción del catálogo. Se solicita confirmación antes de valorizarlas en el carrito.
-- Las impresiones occidentales se consultan en paralelo por el mismo ID de catálogo, validando número y edición. Las equivalencias japonesas entre numeraciones diferentes se limitan a las cuatro correspondencias revisadas: Alakazam 082/167 ↔ SV6 049/101, Mewtwo ex 064/128 ↔ M6a 055/103, Pikachu 025/165 (151/SV2a) y Pikachu 052/128 ↔ M6a 046/103. Otros pares no se deducen por nombre o número. Para los demás conjuntos, se muestran las impresiones que puedan identificarse sin inferencias. No se confunde Reverse Holo genérica con Poké Ball o Master Ball.
-- La imagen se comprueba antes de mostrarla. Si falta la imagen del catálogo se intenta el CDN de TCGplayer por ID de producto exacto, resolución alternativa, y cuando procede la imagen de una impresión relacionada confirmada con etiqueta explícita. Las imágenes genéricas no certifican idioma o acabado. Si no existe recurso válido se informa sin romper la ficha.
-- Se mantienen cámara/OCR, carga de imagen, carrito persistente, exportación CSV, PWA e infraestructura gratuita. No hay nuevos operadores de mercado.
+Proyecto independiente, no afiliado a Pokémon, TCGmatch ni TCGplayer. No realiza compras. El logo y fotografías de prueba son los aportados por el usuario. 

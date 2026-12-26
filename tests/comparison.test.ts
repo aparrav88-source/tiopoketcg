@@ -1,10 +1,11 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {comparisonOptions,familyTargets,isFamilyMatch,getQuotes,memberKey,type Print} from '../src/comparison.ts';
+import {comparisonOptions,familyTargets,isFamilyMatch,getQuotes,type Print} from '../src/comparison.ts';
 import {parseJapanListings,type Card,type Lang} from '../src/model.ts';
 import {imageCandidates} from '../src/images.ts';
-import {manualMatchPrice} from '../src/japanese.ts';
+import {parseMatchRecord,marketLanguages,recordMatchesCard,marketLanguageLabel} from '../src/market.ts';
+const record=(id:number)=>parseMatchRecord(JSON.parse(readFileSync(new URL('../public/data/match/'+id+'.json',import.meta.url),'utf8')),id)!;
 const fixture=JSON.parse(readFileSync(new URL('../src/snapshots.json',import.meta.url),'utf8'));
 function make(lang:Lang,id:string):Print{
  const card=structuredClone(fixture[lang+':'+id]) as Card;
@@ -17,27 +18,43 @@ test('M6a Pikachu corresponds to 30th-052, not number matching; dedup TCGplayer 
  assert.ok(isFamilyMatch(jp,en,en.card.id));
  assert.equal(isFamilyMatch(jp,make('en','30th-064'),'30th-064'),false);
  const options=comparisonOptions([jp,en,es,mx]);assert.equal(options.length,1);
- const quotes=getQuotes(options[0],{});assert.equal(quotes.length,2);
+ const quotes=getQuotes(options[0],[record(716318)]);assert.equal(quotes.length,3);
  assert.equal(quotes.find(q=>q.price.language==='ja')?.price.url,'https://www.tcgplayer.com/product/716848');
- assert.equal(quotes.filter(q=>q.price.language==='unknown').length,1);
- assert.equal(quotes.find(q=>q.price.language==='unknown')?.price.url,'https://www.tcgplayer.com/product/716318');
+ assert.equal(quotes.filter(q=>q.price.language==='unknown').length,0);
+ assert.equal(quotes.find(q=>q.price.language==='en')?.price.source,'TCGmatch');
+ assert.equal(quotes.find(q=>q.price.language==='en')?.price.value,1350);
 });
 test('Poké Ball, Master Ball, normal and western generic reverse remain independent',()=>{
  const jp=make('ja','SV2a-025'),en=make('en','sv03.5-025'),es=make('es','sv03.5-025');
  const options=comparisonOptions([jp,en,es]);
  const poke=options.find(o=>o.label==='Poké Ball · Reverse Holo')!,master=options.find(o=>o.label==='Master Ball · Reverse Holo')!;
  assert.ok(poke);assert.ok(master);assert.equal(poke.members.length,1);assert.equal(master.members.length,1);
- assert.equal(getQuotes(poke,{})[0].price.url,'https://www.tcgplayer.com/product/566573');
- assert.equal(getQuotes(master,{})[0].price.url,'https://www.tcgplayer.com/product/566726');
+ assert.equal(getQuotes(poke,[record(517033)])[0].price.url,'https://www.tcgplayer.com/product/566573');
+ assert.equal(getQuotes(master,[record(517033)])[0].price.url,'https://www.tcgplayer.com/product/566726');
  assert.ok(options.some(o=>o.label==='Reverse Holo'&&o.members.every(m=>m.print.lang!=='ja')));
 });
-test('manual prices remain exact per language and variant, low high validated',()=>{
- const options=comparisonOptions([make('en','30th-052'),make('es','30th-052'),make('es-mx','30th-052'),make('ja','M6a-046')]);
- const o=options[0],en=o.members.find(x=>x.print.lang==='en')!,es=o.members.find(x=>x.print.lang==='es')!;
- const quote=(m:typeof en,v:number)=>manualMatchPrice(m.print.card,m.print.lang,m.variant,v,'2026-12-25',true,v-100,v+100)!;
- const rows=getQuotes(o,{[memberKey(en)]:quote(en,1000),[memberKey(es)]:quote(es,1200)});
- assert.equal(rows.find(q=>q.price.language==='es')?.price.value,1200);assert.equal(rows.find(q=>q.price.language==='en')?.price.value,1000);
- assert.equal(manualMatchPrice(en.print.card,'en',en.variant,1000,'2026-12-25',true,1200),undefined);
+test('TCGmatch is primary, Korean is discovered, values not mid; variant scope is disclosed',()=>{
+ const prints=[make('en','sv06-082'),make('es','sv06-082'),make('ja','SV6-049')];
+ const o=comparisonOptions(prints).find(x=>x.label==='Holofoil')!;
+ const rows=getQuotes(o,[record(550126)]);
+ assert.equal(rows.find(q=>q.price.language==='es')?.price.value,325);
+ assert.equal(rows.find(q=>q.price.language==='en')?.price.value,400);
+ assert.equal(rows.find(q=>q.price.language==='ko')?.price.value,250);
+ assert.equal(rows.find(q=>q.price.language==='ko')?.price.scope,'card');
+ assert.equal(marketLanguageLabel('ko'),'Coreano');
+ assert.deepEqual(marketLanguages(prints,[record(550126)],rows),['es','en','ja','ko']);
+ assert.equal(getQuotes(o,[]).length,0);
+ assert.equal(recordMatchesCard(record(716463),prints[0].card),false);
+});
+test('Mewtwo values match source and TCGplayer Japanese fallback; one line per language',()=>{
+ const o=comparisonOptions([make('en','30th-064'),make('es','30th-064'),make('es-mx','30th-064'),make('ja','M6a-055')])[0];
+ const rows=getQuotes(o,[record(716463)]);
+ assert.equal(rows.length,3);
+ const en=rows.find(x=>x.price.language==='en')!.price;
+ assert.deepEqual([en.low,en.value,en.high,en.source],[750,1750,4500,'TCGmatch']);
+ assert.equal(rows.find(x=>x.price.language==='es')?.price.value,1734);
+ assert.equal(rows.find(x=>x.price.language==='ja')?.price.source,'TCGplayer');
+ assert.ok(rows.every(x=>x.price.language!=='unknown'));
 });
 test('exact Japanese SKU images precede base images, missing M6a catalog image resolves CDN',()=>{
  const jp=make('ja','M6a-046'),o=comparisonOptions([jp])[0];
@@ -46,4 +63,13 @@ test('exact Japanese SKU images precede base images, missing M6a catalog image r
  const p=make('ja','SV2a-025'),opts=comparisonOptions([p]),poke=opts.find(x=>x.label==='Poké Ball · Reverse Holo')!;
  assert.equal(imageCandidates(p.card,'ja',poke.members[0].variant)[0].url,'https://tcgplayer-cdn.tcgplayer.com/product/566573_400w.jpg');
  const unrelated={id:'M6a-001',name:'Other'};assert.equal(imageCandidates(unrelated,'ja').length,0);
+});
+
+test('Discovered Fuecoco ex has matching TCGdex product and real Chinese/Japanese market rows',()=>{
+ const p=make('en','30th-015'),r=record(716448),o=comparisonOptions([p])[0];
+ assert.equal(recordMatchesCard(r,p.card),true);
+ const quote=getQuotes(o,[r]);
+ assert.equal(quote.find(q=>q.price.language==='zh')?.price.value,2000);
+ assert.equal(quote.find(q=>q.price.language==='ja')?.price.value,800);
+ assert.deepEqual(marketLanguages([p],[r],quote),['es','en','ja','zh']);
 });

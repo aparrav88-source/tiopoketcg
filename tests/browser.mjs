@@ -10,7 +10,7 @@ await page.getByRole('button',{name:/Mewtwo ex.*30th Celebration/}).click();
 await page.getByRole('heading',{name:/Mewtwo ex.*064\/128/}).waitFor({timeout:45000});
 page.on('dialog',d=>d.accept());
 const holo=page.getByRole('button',{name:'Holofoil',exact:true});if(await holo.count())await holo.click();
-await page.getByRole('button',{name:/Agregar al carrito · Idioma sin confirmar/}).first().click();
+await page.getByRole('button',{name:/Agregar al carrito · Inglés · TCGmatch/}).first().click();
 await page.getByRole('heading',{name:'Mi carrito'}).waitFor();
 await page.getByRole('button',{name:'Aumentar cantidad'}).click();
 await page.reload();

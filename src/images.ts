@@ -7,7 +7,7 @@ const keys:Record<string,string>={normal:'normal',holo:'holofoil',reverse:'rever
 export function productIds(card:ImageCard,variant?:string){
  const listing=card.japanListings?.find(x=>listingId(x)===variant);
  if(listing)return [listing.productId];
- if(card.japanListings?.length)return [...new Set(card.japanListings.map(x=>x.productId))];
+ if(card.japanListings?.length)return variant?[]:[...new Set(card.japanListings.map(x=>x.productId))];
  const special=card.variants_detailed?.find(x=>'detail:'+x.variantId===variant);
  const pricing=(special?special.pricing:card.pricing)?.tcgplayer;
  const entries=variant?(keys[canonicalType(special?.type||variant)]?[pricing?.[keys[canonicalType(special?.type||variant)]]]:[]):Object.values(pricing||{});

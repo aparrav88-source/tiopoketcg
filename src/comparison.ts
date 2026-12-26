@@ -1,3 +1,4 @@
+import {matchQuotes,type MatchRecord} from './market.ts';
 import {internationalPrices,variantLabel,variants,normNumber,languages,type Card,type Lang,type Price} from './model.ts';
 export type Print={card:Card;lang:Lang;cached:boolean};
 export type Member={print:Print;variant:string};
@@ -34,19 +35,20 @@ export function comparisonOptions(prints:Print[]):Option[]{
  }
  return [...map.values()].map(o=>[...map.values()].filter(x=>x.label===o.label).length>1?{...o,label:o.label+' · '+languages[o.members[0].print.lang]+' '+o.members[0].print.card.id}:o);
 }
-export function getQuotes(option:Option|undefined,manual:Record<string,Price>):Quote[]{
+export function getQuotes(option:Option|undefined,records:MatchRecord[]=[]):Quote[]{
  if(!option)return [];
  const found=new Map<string,Quote>();
- for(const m of option.members){
-  const prices=[...internationalPrices(m.print.card,m.variant)];
-  const user=manual[memberKey(m)];
-  if(user&&user.source==='TCGmatch · ingreso manual'&&user.language===m.print.lang&&user.variant===m.variant&&user.currency==='CLP'&&Number.isFinite(user.value)&&user.value>0)prices.push(user);
-  for(const price of prices){
-   const key=price.language==='unknown'?['unknown',price.source,price.url,price.id].join('|'):price.source+'|'+memberKey(m)+'|'+price.id;
-   const prior=found.get(key);
-   if(!prior)found.set(key,{...m,price});
-   else if(Date.parse(price.date)>Date.parse(prior.price.date))found.set(key,price.language==='unknown'?{...prior,price:{...price,variant:prior.variant}}:{...m,price});
-  }
+ // TCGmatch is primary for matching classified language. For Japanese market,
+ // prefer an exact Japanese SKU over a non-Japanese catalogue's general row.
+ const candidates=[...matchQuotes(option,records),...option.members.flatMap(m=>internationalPrices(m.print.card,m.variant).filter(p=>p.language!=='unknown').map(price=>({...m,price})))];
+ function rank(q:Quote){
+  const p=q.price;
+  if(p.source==='TCGmatch')return p.language==='ja'&&q.print.lang!=='ja'&&option!.members.some(m=>m.print.lang==='ja')?1:3;
+  return 2;
+ }
+ for(const q of candidates){
+  const p=q.price,key=p.language,previous=found.get(key);
+  if(!previous||rank(q)>rank(previous)||rank(q)===rank(previous)&&Date.parse(p.date)>Date.parse(previous.price.date))found.set(key,q);
  }
  return [...found.values()];
 }

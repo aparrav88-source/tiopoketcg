@@ -19,12 +19,12 @@ test('TCGmatch links validated per edition and manual reference requires confirm
  assert.equal(manualMatchPrice(card,'en','holo',200,'2026-12-25',false),undefined);
  assert.equal(manualMatchPrice(card,'en','holo',-10,'2026-12-25',true),undefined);
  const p=manualMatchPrice(card,'en','holo',200,'2026-12-25',true)!;
- assert.equal(p.currency,'CLP'); assert.equal(p.language,'en');assert.equal(isAllowedPrice(p),true);
+ assert.equal(p.currency,'CLP'); assert.equal(p.language,'en');assert.equal(isAllowedPrice(p),false);
 });
 test('Legacy cart kept without unapproved values in cart or CSV',()=>{
  const price=manualMatchPrice(card,'en','holo',200,'2026-12-25',true)!;
  const old:CartItem={key:'legacy',name:'Alakazam',cardId:card.id,lang:'en',variant:'holo',price:{...price,source:'Cardmarket · TCGdex',value:999,currency:'EUR'},quantity:2};
- const next:CartItem={...old,key:'new',price,quantity:1};
+ const next:CartItem={...old,key:'new',price:{...price,source:'TCGmatch'},quantity:1};
  assert.equal(isAllowedPrice(old.price),false);
  assert.deepEqual(cartCLP(allowedCart([old,next]),fallbackRates),{total:200,missing:0});
  const csv=exportCLP([old,next],fallbackRates,true);

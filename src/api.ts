@@ -1,3 +1,5 @@
+import {parseMatchRecord,type MatchRecord} from './market';
+import {productIds} from './images';
 import {familyTargets,isFamilyMatch,type Print} from './comparison';
 import {aliases,normNumber,parseQuery,parseJapanListings,type Card,type Lang,type Result,type SetInfo} from './model';
 import snapshots from './snapshots.json';
@@ -95,4 +97,18 @@ export async function printFamily(primary:Print):Promise<Print[]>{
   return isFamilyMatch(primary,result,target.id)?result:null;
  }));
  return [primary,...list.flatMap(x=>x.status==='fulfilled'&&x.value?[x.value]:[])];
+}
+
+
+// Read only site-owned snapshots. The public-market sync runs on GitHub Actions.
+export async function loadMatchFamily(prints:Print[]):Promise<MatchRecord[]>{
+ const ids=[...new Set(prints.flatMap(p=>productIds(p.card)))];
+ const results=await Promise.all(ids.map(async id=>{
+  try{
+   const r=await fetch(asset('data/match/'+id+'.json'),{signal:AbortSignal.timeout(4500),cache:'no-store'});
+   if(!r.ok)return undefined;
+   return parseMatchRecord(await r.json(),id);
+  }catch{return undefined}
+ }));
+ return results.filter((r):r is MatchRecord=>!!r);
 }

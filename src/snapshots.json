@@ -1599,5 +1599,146 @@
         }
       }
     }
+  },
+  "en:30th-015": {
+    "category": "Pokemon",
+    "id": "30th-015",
+    "illustrator": "5ban Graphics",
+    "image": "https://assets.tcgdex.net/en/me/30th/015",
+    "localId": "015",
+    "name": "Fuecoco ex",
+    "rarity": "Double rare",
+    "set": {
+      "cardCount": {
+        "official": 128,
+        "total": 161
+      },
+      "id": "30th",
+      "name": "30th Celebration"
+    },
+    "variants": {
+      "firstEdition": false,
+      "holo": true,
+      "normal": false,
+      "reverse": false,
+      "wPromo": false
+    },
+    "variants_detailed": [
+      {
+        "type": "holo",
+        "size": "standard",
+        "stamp": [
+          "30th-anniversary"
+        ],
+        "thirdParty": {
+          "cardmarket": 907621,
+          "tcgplayer": 716448
+        },
+        "variantId": "1jz5lzkp5cg8gmrsxmftf0fur0t08j",
+        "pricing": {
+          "cardmarket": {
+            "updated": "2026-12-25T17:04:23.629Z",
+            "unit": "EUR",
+            "idProduct": 907621,
+            "avg": 0.37,
+            "low": 0.02,
+            "trend": 0.37,
+            "avg1": 0.34,
+            "avg7": 0.33,
+            "avg30": 0.35,
+            "avg-holo": null,
+            "low-holo": null,
+            "trend-holo": 0,
+            "avg1-holo": null,
+            "avg7-holo": null,
+            "avg30-holo": null
+          },
+          "tcgplayer": {
+            "unit": "USD",
+            "updated": "2026-12-25T17:04:40.197Z",
+            "holofoil": {
+              "productId": 716448,
+              "lowPrice": 0.15,
+              "midPrice": 0.5,
+              "highPrice": 50,
+              "marketPrice": 0.42,
+              "directLowPrice": null
+            }
+          }
+        }
+      }
+    ],
+    "dexId": [
+      909
+    ],
+    "hp": 210,
+    "types": [
+      "Fire"
+    ],
+    "stage": "Basic",
+    "suffix": "ex",
+    "attacks": [
+      {
+        "cost": [
+          "Fire"
+        ],
+        "name": "Singe",
+        "effect": "Your opponent's Active Pokémon is now Burned."
+      },
+      {
+        "cost": [
+          "Fire",
+          "Fire",
+          "Colorless"
+        ],
+        "name": "Cheerful Flame",
+        "effect": "This attack does 70 damage for each Prize card you have taken.",
+        "damage": "70×"
+      }
+    ],
+    "weaknesses": [
+      {
+        "type": "Water",
+        "value": "×2"
+      }
+    ],
+    "retreat": 2,
+    "regulationMark": "J",
+    "legal": {
+      "standard": true,
+      "expanded": true
+    },
+    "updated": "2026-09-30T09:39:02+01:00",
+    "pricing": {
+      "cardmarket": {
+        "updated": "2026-12-25T17:04:23.629Z",
+        "unit": "EUR",
+        "idProduct": 907621,
+        "avg": 0.37,
+        "low": 0.02,
+        "trend": 0.37,
+        "avg1": 0.34,
+        "avg7": 0.33,
+        "avg30": 0.35,
+        "avg-holo": null,
+        "low-holo": null,
+        "trend-holo": 0,
+        "avg1-holo": null,
+        "avg7-holo": null,
+        "avg30-holo": null
+      },
+      "tcgplayer": {
+        "unit": "USD",
+        "updated": "2026-12-25T17:04:40.197Z",
+        "holofoil": {
+          "productId": 716448,
+          "lowPrice": 0.15,
+          "midPrice": 0.5,
+          "highPrice": 50,
+          "marketPrice": 0.42,
+          "directLowPrice": null
+        }
+      }
+    }
   }
 }

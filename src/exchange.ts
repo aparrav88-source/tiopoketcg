@@ -1,5 +1,6 @@
 import type {Currency,CartItem,Price} from './model';
 import {isAllowedPrice} from './model.ts';
+import {marketLanguageLabel} from './market.ts';
 export type ForeignCurrency='USD'|'EUR'|'JPY';
 export type Rate={rate:number;date:string;cached:boolean};
 export type Rates=Record<ForeignCurrency,Rate|undefined>;
@@ -53,10 +54,10 @@ export function rateValue(price:Price,rates:Rates){return price.currency==='CLP'
 export function exportCLP(cart:CartItem[],rates:Rates,approvedOnly=false){
  const cell=(v:unknown)=>'"'+String(v??'').replace(/"/g,'""')+'"';
  const header=['Carta','ID','Idioma impresión','Variante','Moneda original','Precio unitario original','Cantidad','Subtotal original','Precio unitario CLP','Subtotal CLP','Tipo de cambio CLP','Fecha tipo de cambio','Proveedor cambio','Fuente del precio','Idioma del precio','Fecha precio','URL','Detalle referencia'];
- const locale={en:'Inglés',es:'Español', 'es-mx':'Español (Latinoamérica)',ja:'Japonés'};
+ const locale=marketLanguageLabel;
  return '\uFEFF'+[header,...cart.map(x=>{
-  if(approvedOnly&&!isAllowedPrice(x.price))return [x.name,x.cardId,locale[x.lang],x.variantLabel||x.variant,'','',x.quantity,'','','','','','','','','','','Referencia anterior excluida'];
+  if(approvedOnly&&!isAllowedPrice(x.price))return [x.name,x.cardId,locale(x.lang),x.variantLabel||x.variant,'','',x.quantity,'','','','','','','','','','','Referencia anterior excluida'];
   const unit=toCLP(x.price.value,x.price.currency,rates);
-  return [x.name,x.cardId,locale[x.lang],x.variantLabel||x.variant,x.price.currency,x.price.value,x.quantity,x.price.value*x.quantity,unit,unit===undefined?'':unit*x.quantity,rateValue(x.price,rates),rateDate(x.price,rates),x.price.currency==='CLP'?'':fxSource,(x.price.source==='TCGplayer · TCGdex'?'TCGplayer':x.price.source),x.price.language==='unknown'?'No confirmado':locale[x.price.language],x.price.date,x.price.url,x.price.label];
+  return [x.name,x.cardId,locale(x.lang),x.variantLabel||x.variant,x.price.currency,x.price.value,x.quantity,x.price.value*x.quantity,unit,unit===undefined?'':unit*x.quantity,rateValue(x.price,rates),rateDate(x.price,rates),x.price.currency==='CLP'?'':fxSource,(x.price.source==='TCGplayer · TCGdex'?'TCGplayer':x.price.source),locale(x.price.language),x.price.date,x.price.url,x.price.label];
  })].map(row=>row.map(cell).join(';')).join('\r\n');
 }
