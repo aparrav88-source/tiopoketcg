@@ -1,3 +1,4 @@
+import {printedVariant} from './identity.ts';
 import {canonicalType,listingId,type Card,type Lang,type TCGPrice} from './model.ts';
 import {printedNumbers} from './printedNumbers.ts';
 import type {Member} from './comparison.ts';
@@ -17,7 +18,12 @@ export function productIds(card:ImageCard,variant?:string){
  const list=card.variants_detailed||[];
  const plain=list.filter(d=>canonicalType(d.type)===variant&&!d.foil&&!d.stamp?.length&&d.size?.toLowerCase()!=='jumbo'&&!d.subtype);
  const detailed=list.filter(d=>variant?special?d.variantId===special.variantId:plain.length?plain.includes(d):canonicalType(d.type)===variant&&!d.foil&&d.size?.toLowerCase()!=='jumbo'&&!d.subtype&&list.filter(x=>canonicalType(x.type)===variant).length===1:true).map(d=>d.thirdParty?.tcgplayer);
- return [...new Set([...entries.map(x=>(x as TCGPrice|undefined)?.productId),...detailed].filter((id):id is number=>typeof id==='number'&&Number.isSafeInteger(id)&&id>0))];
+ const ids=[...new Set([...entries.map(x=>(x as TCGPrice|undefined)?.productId),...detailed].filter((id):id is number=>typeof id==='number'&&Number.isSafeInteger(id)&&id>0))];
+ // Use the cross-catalog match only when the requested standard finish lacks
+ // its own product ID. Never inherit an ordinary SKU for a special print.
+ const identity=card.marketIdentity;
+ if(identity&&(!variant||!special&&!ids.length&&identity.printings.some(p=>printedVariant(p)===variant)))ids.push(identity.productId);
+ return [...new Set(ids)];
 }
 export function imageCandidates(card:ImageCard,lang:Lang,variant?:string,small=false,local?:string,alternatives:Member[]=[],savedProduct?:number):Candidate[]{
  const out:Candidate[]=[];

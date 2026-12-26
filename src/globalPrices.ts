@@ -1,5 +1,6 @@
+import {editionCompatible,identityMatchesRecord} from './identity.ts';
 import {productIds} from './images.ts';
-import {aliases,canonicalType,canonicalSubtype,internationalPrices,normNumber,variants,type Card} from './model.ts';
+import {canonicalType,canonicalSubtype,internationalPrices,normNumber,variants,type Card} from './model.ts';
 import {collectorCode} from './printedNumbers.ts';
 import {supportsVariant,type MatchRecord} from './market.ts';
 import type {Option,Quote} from './comparison.ts';
@@ -8,7 +9,6 @@ export type GlobalRecord={id:number;name:string;number:string;groupId:number;set
 export const bucketOf=(id:number)=>id%32;
 const positive=(v:unknown):v is number=>typeof v==='number'&&Number.isFinite(v)&&v>0;
 const normal=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-const setName=(s:string)=>normal(s.replace(/^(?:(?:sv|swsh|me|sm|xy|bw)\d*(?:\.\d+)?)\s*[:–-]\s*/i,''));
 export function parseGlobalRecord(raw:unknown,id:number):GlobalRecord|undefined{
  if(!raw||typeof raw!=='object')return;
  const r=raw as GlobalRecord;
@@ -23,8 +23,8 @@ export function globalMatchesCard(r:GlobalRecord,card:Card){
  if(!productIds(card).includes(r.id))return false;
  const [n,d]=collectorCode(card).split('/'),[rn,rd]=r.number.split('/');
  if(!rn||normNumber(n)!==normNumber(rn)||d&&rd&&normNumber(d)!==normNumber(rd))return false;
- const known=aliases[r.setCode.toUpperCase()];
- return known?known===card.set.id:setName(r.setName)===setName(card.set.name);
+ if(card.marketIdentity&&identityMatchesRecord(card.marketIdentity,r))return true;
+ return editionCompatible(card.set,r);
 }
 function printingFor(card:Card,variant:string,r:GlobalRecord){
  if(!globalMatchesCard(r,card)||!productIds(card,variant).includes(r.id))return;
@@ -41,8 +41,8 @@ function printingFor(card:Card,variant:string,r:GlobalRecord){
  const found=r.values.filter(v=>allowed.includes(normal(v.printing)));
  return found.length===1?found[0]:undefined;
 }
-/** A general quote has no verified printing language and must never enter
- * the language-specific table or valued cart. The renderer labels it separately. */
+/** A general quote has no verified printing language. The renderer shows
+ * it as a general reference row in the same table, not a language/cart item. */
 export function generalQuote(option:Option|undefined,match:MatchRecord[],global:GlobalRecord[]):Quote|undefined{
  if(!option)return;
  const choices:Quote[]=[];
@@ -58,6 +58,8 @@ export function generalQuote(option:Option|undefined,match:MatchRecord[],global:
   }
   for(const p of internationalPrices(card,m.variant)){
    if(p.language!=='unknown'||!p.productId||!productIds(card,m.variant).includes(p.productId)||!positive(p.value)||!Number.isFinite(Date.parse(p.date)))continue;
+   const d=card.variants_detailed?.find(x=>'detail:'+x.variantId===m.variant);
+   if(d&&(d.stamp?.length||d.foil||d.size?.toLowerCase()==='jumbo'||d.subtype&&canonicalSubtype(d.subtype)!=='unlimited')&&variants(card).filter(v=>productIds(card,v).includes(p.productId!)).length!==1)continue;
    choices.push({...m,price:{...p,label:'Referencia general internacional · datos vía TCGdex'}});
   }
  }
@@ -66,9 +68,13 @@ export function generalQuote(option:Option|undefined,match:MatchRecord[],global:
  for(const source of ['TCGmatch','TCGplayer']){
   const list=choices.filter(q=>q.price.source===source);
   if(!list.length)continue;
-  const unique=new Set(list.map(q=>q.price.productId));
-  if(unique.size!==1)continue;
-  list.sort((a,b)=>Date.parse(b.price.date)-Date.parse(a.price.date));
-  return list[0];
+  // Prefer the selected member when different translations have distinct
+  // product IDs. Do not choose between ambiguous products within one print.
+  for(const member of option.members){
+   const own=list.filter(q=>q.print===member.print&&q.variant===member.variant);
+   if(!own.length||new Set(own.map(q=>q.price.productId)).size!==1)continue;
+   own.sort((a,b)=>Date.parse(b.price.date)-Date.parse(a.price.date));
+   return own[0];
+  }
  }
 }

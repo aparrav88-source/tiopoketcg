@@ -1,3 +1,4 @@
+import {printedVariant,type MarketIdentity} from './identity.ts';
 export type Lang='en'|'es'|'es-mx'|'ja';
 export const languages:Record<Lang,string>={en:'Inglés',es:'Español (Europa)','es-mx':'Español (Latinoamérica)',ja:'Japonés'};
 export type Currency='CLP'|'USD'|'EUR'|'JPY';
@@ -6,7 +7,7 @@ export type SetInfo={id:string;name:string;cardCount?:{official:number;total:num
 export type TCGPrice={marketPrice?:number;lowPrice?:number;highPrice?:number;productId?:number};
 export type Pricing={tcgplayer?:({unit:string;updated:string}&Record<string,unknown>)|null;cardmarket?:({unit:string;updated:string;idProduct:number}&Record<string,unknown>)|null};
 export type JapaneseListing={productId:number;name:string;printing:string;market:number|null;low:number|null;high:number|null;date:string};
-export type Card=Brief&{japanListings?:JapaneseListing[];set:SetInfo;illustrator?:string;rarity?:string;variants?:Record<string,boolean>;variants_detailed?:{type:string;subtype?:string;size?:string;foil?:string;stamp?:string[];variantId:string;pricing?:Pricing;thirdParty?:{tcgplayer?:number}}[];pricing?:Pricing;dexId?:number[]};
+export type Card=Brief&{marketIdentity?:MarketIdentity;identityUnavailable?:boolean;japanListings?:JapaneseListing[];set:SetInfo;illustrator?:string;rarity?:string;variants?:Record<string,boolean>;variants_detailed?:{type:string;subtype?:string;size?:string;foil?:string;stamp?:string[];variantId:string;pricing?:Pricing;thirdParty?:{tcgplayer?:number}}[];pricing?:Pricing;dexId?:number[]};
 export type Result=Brief&{lang:Lang;set?:SetInfo;sample?:boolean};
 export type Price={id:string;currency:Currency;value:number;source:string;url:string;date:string;language:string;label:string;variant:string;low?:number;high?:number;scope?:'card'|'edition';productId?:number};
 export type CartItem={key:string;name:string;cardId:string;image?:string;lang:string;catalogLang?:Lang;variant:string;variantLabel?:string;price:Price;quantity:number};
@@ -61,6 +62,17 @@ export function variants(card:Card){
  if(card.japanListings?.length)return card.japanListings.map(listingId);
  let base=Object.entries(card.variants||{}).filter(([,x])=>x).map(([k])=>k);
  const details=card.variants_detailed||[];
+ // Some catalogue cards omit the broad finish flags even when the exact
+ // provider product has printed finishes. Recover only standard finishes.
+ if(!base.length){
+  const plain=details.filter(d=>!d.foil&&!d.stamp?.length&&!d.subtype&&d.size?.toLowerCase()!=='jumbo').map(d=>canonicalType(d.type)).filter(t=>['normal','holo','reverse','firstEdition','wPromo'].includes(t));
+  base=[...new Set(plain)];
+  if(!base.length&&!details.length){
+   const tcg=card.pricing?.tcgplayer;
+   const direct=tcg?Object.entries(tcg).filter(([k,v])=>typeof v==='object'&&v&&Number.isSafeInteger((v as TCGPrice).productId)).map(([k])=>printedVariant(k)):[]; 
+   base=[...new Set([...direct,...(card.marketIdentity?.printings.map(printedVariant)||[])].filter(Boolean))];
+  }
+ }
  const subtyped=new Set(details.filter(d=>d.subtype).map(d=>canonicalType(d.type)));
  const differentiated=details.filter(d=>subtyped.has(canonicalType(d.type)));
  if(differentiated.length){
