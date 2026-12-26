@@ -3,6 +3,7 @@ import {productIds} from './images';
 import {familyTargets,isFamilyMatch,type Print} from './comparison';
 import {aliases,normNumber,parseQuery,parseJapanListings,type Card,type Lang,type Result,type SetInfo} from './model';
 import snapshots from './snapshots.json';
+import {classicResults, matchesCollector,printedSetMatches} from './printedNumbers';
 const API='https://api.tcgdex.net/v2';
 export const asset=(path:string)=>import.meta.env.BASE_URL+path;
 export const sampleImages:Record<string,string>={'sv06-082':'images/alakazam-test.jpeg','30th-064':'images/mewtwo-test.jpeg'};
@@ -54,7 +55,7 @@ export async function search(raw:string,language:Lang|'all'):Promise<{results:Re
   const code=parsed.code?.toUpperCase();
   let eligible=all;
   if(code){const mapped=lang==='ja'?code:aliases[code]||code;eligible=all.filter(s=>s.id.toUpperCase()===mapped.toUpperCase()||s.name.toUpperCase()===code)}
-  if(parsed.total&&/^\d+$/.test(parsed.total))eligible=eligible.filter(s=>s.cardCount?.official===Number(parsed.total));
+  if(parsed.total&&/^\d+$/.test(parsed.total))eligible=eligible.filter(s=>s.cardCount?.official===Number(parsed.total)||printedSetMatches(s.id,parsed.total!));
   if(code&&eligible.length===0)return [];
   let items:Result[]=[];
   if(parsed.number&&(code||parsed.total)&&eligible.length<=12){
@@ -65,10 +66,16 @@ export async function search(raw:string,language:Lang|'all'):Promise<{results:Re
    const cards=await get<Result[]>(lang,'cards?'+filter);
    items=cards.map(c=>({...c,lang,set:all.find(s=>c.id.startsWith(s.id+'-')&&c.id.slice(s.id.length+1)===c.localId)}));
   }
-  return items.filter(c=>(!parsed.number||normNumber(c.localId)===normNumber(parsed.number))&&(!(code||parsed.total)||eligible.some(s=>s.id===c.set?.id)));
+  return items.filter(c=>(!parsed.number||matchesCollector(c,parsed.number,parsed.total))&&(!(code||parsed.total)||eligible.some(s=>s.id===c.set?.id)));
  });
  const replies=await Promise.allSettled(calls);
  const results=replies.flatMap(r=>r.status==='fulfilled'?r.value:[]);
+ // Verified printed identities also survive a catalogue response filtered by internal IDs.
+ const code=parsed.code?.toUpperCase();
+ if(parsed.number&&langs.includes('en')&&(!code||(aliases[code]||code).toLowerCase()==='cel25cc')){
+  const verified=classicResults(parsed.number,parsed.total);
+  for(const r of verified.reverse())if(!results.some(x=>x.id===r.id&&x.lang===r.lang))results.unshift(r);
+ }
  const partial=replies.some(r=>r.status==='rejected');
  if(partial){
   for(const [key,card] of Object.entries(fixtures)){
@@ -76,7 +83,7 @@ export async function search(raw:string,language:Lang|'all'):Promise<{results:Re
    if(!langs.includes(lang))continue;
    const code=parsed.code?.toUpperCase();
    const setMatch=!code||card.set.id.toUpperCase()===(lang==='ja'?code:aliases[code]||code).toUpperCase();
-   const ok=parsed.number?normNumber(card.localId)===normNumber(parsed.number)&&(!parsed.total||Number(parsed.total)===card.set.cardCount?.official)&&setMatch:card.name.toLowerCase().includes(q.toLowerCase());
+   const ok=parsed.number?matchesCollector(card,parsed.number,parsed.total)&&setMatch:card.name.toLowerCase().includes(q.toLowerCase());
    if(ok&&!results.some(x=>x.lang===lang&&x.id===card.id))results.push({...card,lang,sample:true});
   }
  }

@@ -6,11 +6,11 @@ export type SetInfo={id:string;name:string;cardCount?:{official:number;total:num
 export type TCGPrice={marketPrice?:number;lowPrice?:number;highPrice?:number;productId?:number};
 export type Pricing={tcgplayer?:({unit:string;updated:string}&Record<string,unknown>)|null;cardmarket?:({unit:string;updated:string;idProduct:number}&Record<string,unknown>)|null};
 export type JapaneseListing={productId:number;name:string;printing:string;market:number|null;low:number|null;high:number|null;date:string};
-export type Card=Brief&{japanListings?:JapaneseListing[];set:SetInfo;illustrator?:string;rarity?:string;variants?:Record<string,boolean>;variants_detailed?:{type:string;foil?:string;stamp?:string[];variantId:string;pricing?:Pricing;thirdParty?:{tcgplayer?:number}}[];pricing?:Pricing;dexId?:number[]};
+export type Card=Brief&{japanListings?:JapaneseListing[];set:SetInfo;illustrator?:string;rarity?:string;variants?:Record<string,boolean>;variants_detailed?:{type:string;subtype?:string;foil?:string;stamp?:string[];variantId:string;pricing?:Pricing;thirdParty?:{tcgplayer?:number}}[];pricing?:Pricing;dexId?:number[]};
 export type Result=Brief&{lang:Lang;set?:SetInfo;sample?:boolean};
 export type Price={id:string;currency:Currency;value:number;source:string;url:string;date:string;language:string;label:string;variant:string;low?:number;high?:number;scope?:'card'|'edition';productId?:number};
 export type CartItem={key:string;name:string;cardId:string;image?:string;lang:string;catalogLang?:Lang;variant:string;variantLabel?:string;price:Price;quantity:number};
-export const aliases:Record<string,string>={TWM:'sv06',CEL:'cel25','30C':'30th',PAL:'sv02',SVI:'sv01',OBF:'sv03',MEW:'sv03.5',PAR:'sv04',PAF:'sv04.5',TEF:'sv05',SFA:'sv06.5',SCR:'sv07',SSP:'sv08',PRE:'sv08.5',JTG:'sv09',DRI:'sv10',BLK:'sv10.5b',WHT:'sv10.5w',SVP:'svp'};
+export const aliases:Record<string,string>={TWM:'sv06',CEL:'cel25',CCC:'cel25cc',BS:'base1','30C':'30th',PAL:'sv02',SVI:'sv01',OBF:'sv03',MEW:'sv03.5',PAR:'sv04',PAF:'sv04.5',TEF:'sv05',SFA:'sv06.5',SCR:'sv07',SSP:'sv08',PRE:'sv08.5',JTG:'sv09',DRI:'sv10',BLK:'sv10.5b',WHT:'sv10.5w',SVP:'svp'};
 export const normNumber=(v:string)=>v.toUpperCase().replace(/^(\D*)0+(?=\d)/,'$1');
 export function parseQuery(raw:string){
  const s=raw.toUpperCase().trim().replace(/\s*\/\s*/g,'/');
@@ -53,18 +53,34 @@ export function parseJapanListings(raw:unknown,card:Card):JapaneseListing[]{
   return [{productId:x.productId,name:x.name,printing:x.printing,market:positive(x.market),low:positive(x.low),high:positive(x.high),date:r.sourceUpdated as string}];
  });
 }
+// Provider translations describe the same physical subtype; not additional variants.
+const normalized=(v:string)=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/[-_]+/g,' ').replace(/\s+/g,' ');
+const firstEditionStamp=(v:string)=>['1st edition','first edition','1ra edicion','primera edicion','1a edicion'].includes(normalized(v));
+export const canonicalSubtype=(v:string)=>({unlimited:'unlimited',ilimitado:'unlimited',ilimitada:'unlimited',shadowless:'shadowless','sin sombra':'shadowless','1999 2000 copyright':'copyright1999-2000','copyright 1999 2000':'copyright1999-2000'} as Record<string,string>)[normalized(v)]||normalized(v);
 export function variants(card:Card){
  if(card.japanListings?.length)return card.japanListings.map(listingId);
- const base=Object.entries(card.variants||{}).filter(([,x])=>x).map(([k])=>k);
- const extra=(card.variants_detailed||[]).filter(x=>x.foil||x.stamp?.length&&base.length>1).map(x=>'detail:'+x.variantId);
- return [...base,...extra].length?[...base,...extra]:['unknown'];
+ let base=Object.entries(card.variants||{}).filter(([,x])=>x).map(([k])=>k);
+ const details=card.variants_detailed||[];
+ const subtyped=new Set(details.filter(d=>d.subtype).map(d=>canonicalType(d.type)));
+ const differentiated=details.filter(d=>subtyped.has(canonicalType(d.type)));
+ if(differentiated.length){
+  // The broad holo/first-edition flags overlap the enumerated physical subtypes.
+  base=base.filter(v=>!subtyped.has(v)&&!(v==='firstEdition'&&differentiated.some(d=>d.stamp?.some(firstEditionStamp))));
+ }
+ const extra=details.filter(d=>subtyped.has(canonicalType(d.type))||d.foil||d.stamp?.length&&base.length>1).map(d=>'detail:'+d.variantId);
+ const result=[...new Set([...base,...extra])];return result.length?result:['unknown'];
 }
 export const canonicalType=(x:string)=>({'básico':'normal','basico':'normal','reversa':'reverse','reverso':'reverse','holográfica':'holo','holofoil':'holo'} as Record<string,string>)[x.toLowerCase()]||x.toLowerCase();
 export function variantLabel(card:Card,v:string){
  const listing=card.japanListings?.find(x=>listingId(x)===v);
  if(listing){const label=japaneseListingLabel(listing);return card.japanListings!.filter(x=>japaneseListingLabel(x)===label).length>1?label+' · '+listing.productId:label;}
  const d=card.variants_detailed?.find(x=>'detail:'+x.variantId===v);
- return d?[variantNames[canonicalType(d.type)]||d.type,d.foil?.toLowerCase()==='pokeball'?'Poké Ball':d.foil?.toLowerCase()==='masterball'?'Master Ball':d.foil?.toLowerCase(),d.stamp?.join(', ')].filter(Boolean).join(' · '):variantNames[v]||v;
+ if(!d)return variantNames[v]||v;
+ const first=d.stamp?.some(firstEditionStamp);
+ const subtype=d.subtype?canonicalSubtype(d.subtype):undefined;
+ const subtypeLabel=({'unlimited':'Ilimitada','shadowless':'Sin sombra','copyright1999-2000':'Copyright 1999-2000'} as Record<string,string>)[subtype||'']||d.subtype;
+ const stamps=d.stamp?.map(x=>firstEditionStamp(x)?'Primera edición':x).join(', ');
+ return [variantNames[canonicalType(d.type)]||d.type,d.foil?.toLowerCase()==='pokeball'?'Poké Ball':d.foil?.toLowerCase()==='masterball'?'Master Ball':d.foil?.toLowerCase(),first?undefined:subtypeLabel,stamps].filter(Boolean).join(' · ');
 }
 export const variantNames:Record<string,string>={normal:'Normal',holo:'Holofoil',reverse:'Reverse Holo',firstEdition:'Primera edición',wPromo:'Promo',unknown:'Sin confirmar'};
 export function internationalPrices(card:Card,variant:string):Price[]{

@@ -1,5 +1,6 @@
-import {type Card,type Price,type Lang,variantLabel,variants,normNumber} from './model.ts';
+import {type Card,type Price,type Lang,variantLabel,variants,normNumber,aliases,canonicalType,canonicalSubtype,variantNames} from './model.ts';
 import {productIds} from './images.ts';
+import {printedNumbers,matchesCollector} from './printedNumbers.ts';
 import type {Member,Option,Print,Quote} from './comparison.ts';
 
 export type MatchRow={language:string;market:number;low?:number;high?:number};
@@ -42,10 +43,20 @@ export function parseMatchRecord(raw:unknown,expectedProduct:number):MatchRecord
 const labelPrinting=(v:string)=>({'normal':'Normal','holofoil':'Holofoil','foil':'Holofoil','reverse holofoil':'Reverse Holo','reverse holo':'Reverse Holo','1st edition':'Primera edición','first edition':'Primera edición'} as Record<string,string>)[v.trim().toLowerCase()];
 export function recordMatchesCard(r:MatchRecord,card:Card){
  const [n,total]=r.number.split('/');
- return productIds(card).includes(r.productId)&&normNumber(card.localId)===normNumber(n)&&card.set.cardCount?.official===Number(total)&&(!card.illustrator||card.illustrator.trim().normalize('NFC')===r.artist);
+ const printed=printedNumbers[card.id];
+ if(printed&&(r.productId!==printed.productId||r.catalogId!==printed.catalogId||r.setCode!==printed.setCode))return false;
+ const mappedSet=aliases[r.setCode.toUpperCase()];
+ if(mappedSet&&mappedSet!==card.set.id)return false;
+ return productIds(card).includes(r.productId)&&matchesCollector(card,n,total)&&(!card.illustrator||card.illustrator.trim().normalize('NFC')===r.artist);
 }
 function supportsVariant(r:MatchRecord,m:Member){
- return recordMatchesCard(r,m.print.card)&&productIds(m.print.card,m.variant).includes(r.productId)&&r.printings.some(p=>labelPrinting(p)===variantLabel(m.print.card,m.variant));
+ const c=m.print.card;
+ if(!recordMatchesCard(r,c)||!productIds(c,m.variant).includes(r.productId))return false;
+ const d=c.variants_detailed?.find(x=>'detail:'+x.variantId===m.variant);
+ // The Base Set product is the unlimited Holofoil SKU, not the shadowless
+ // or first-edition prints. Other unverified fine-grained subtypes stay blank.
+ const label=d?.subtype&&canonicalSubtype(d.subtype)==='unlimited'&&!d.stamp?.length&&!d.foil?variantNames[canonicalType(d.type)]:variantLabel(c,m.variant);
+ return r.printings.some(p=>labelPrinting(p)===label);
 }
 export function matchQuotes(option:Option|undefined,records:MatchRecord[]):Quote[]{
  if(!option)return [];
@@ -59,7 +70,7 @@ export function matchQuotes(option:Option|undefined,records:MatchRecord[]):Quote
    const distinct=variants(m.print.card).filter(v=>productIds(m.print.card,v).includes(r.productId));
    // The public source provides by-language card totals, not a by-finish table.
    // A single known finish can be used as a reference; multiple finishes are explicitly marked.
-   const scope=r.printings.length===1&&distinct.length===1&&members.some(x=>x.print.lang===language)?'edition':'card';
+   const scope=r.printings.length===1&&distinct.length===1&&members.some(x=>x.print.lang===language)&&!m.print.card.variants_detailed?.some(d=>d.subtype)?'edition':'card';
    const price:Price={id:'tcgmatch:'+r.catalogId+':'+language,currency:'CLP',value:row.market,low:row.low,high:row.high,source:'TCGmatch',url:'https://tcgmatch.cl/producto/catalogo/'+r.catalogId,date:r.fetchedAt,language,label:scope==='card'?'Precio de mercado publicado por TCGmatch · referencia de carta, acabado no desglosado':'Precio de mercado por idioma publicado por TCGmatch · único acabado identificado',variant:m.variant,scope,productId:r.productId};
    out.push({...m,price});
   }

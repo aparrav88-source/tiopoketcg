@@ -33,5 +33,19 @@
     "number": "005/025",
     "setCode": "CEL",
     "artist": "Mitsuhiro Arita"
+  },
+  {
+    "catalogId": 35899,
+    "productId": 250320,
+    "number": "4/102",
+    "setCode": "CCC",
+    "artist": "Mitsuhiro Arita"
+  },
+  {
+    "catalogId": 57617,
+    "productId": 42382,
+    "number": "4/102",
+    "setCode": "BS",
+    "artist": "Mitsuhiro Arita"
   }
 ]

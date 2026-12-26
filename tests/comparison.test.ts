@@ -88,3 +88,24 @@ test('Pikachu Celebrations uses exact TCGmatch product and three language-specif
  assert.equal(prices.find(q=>q.price.language==='ja')?.price.scope,'card');
  assert.deepEqual(marketLanguages(prints,[r],prices),['es','en','ja']);
 });
+
+test('Classic Collection printed 4/102 resolves separate SKU and prices from original Base Set',()=>{
+ const reprint=make('en','cel25cc-CC002'),original=make('en','base1-4');
+ const records=[record(250320),record(42382)];
+ assert.equal(recordMatchesCard(records[0],reprint.card),true);
+ assert.equal(recordMatchesCard(records[1],reprint.card),false);
+ assert.equal(recordMatchesCard(records[0],original.card),false);
+ assert.equal(recordMatchesCard(records[1],original.card),true);
+ const opts=comparisonOptions([reprint]);assert.equal(opts.length,1);assert.equal(opts[0].label,'Holofoil');
+ const q=getQuotes(opts[0],records);assert.equal(q.length,2);
+ assert.deepEqual(q.map(q=>[q.price.language,q.price.low,q.price.value,q.price.high,q.price.productId]),[['es',89500,100000,132526,250320],['en',70000,133000,239990,250320]]);
+ assert.equal(imageCandidates(reprint.card,'en',opts[0].members[0].variant)[0].url,'https://tcgplayer-cdn.tcgplayer.com/product/250320_400w.jpg');
+});
+test('Base Set localized variants deduplicate and do not transfer unlimited prices to rare subtypes',()=>{
+ const opts=comparisonOptions([make('en','base1-4'),make('es','base1-4')]);
+ assert.deepEqual(opts.map(o=>o.label),['Holofoil · Ilimitada','Holofoil · Primera edición','Holofoil · Sin sombra','Holofoil · Copyright 1999-2000']);
+ assert.ok(opts.every(o=>o.members.length===2));
+ const r=[record(250320),record(42382)];
+ const q=getQuotes(opts[0],r);assert.deepEqual(q.map(x=>[x.price.language,x.price.value,x.price.productId,x.price.scope]),[['en',263150,42382,'card'],['es',299995,42382,'card']]);
+ assert.ok(opts.slice(1).every(o=>getQuotes(o,r).length===0));
+});

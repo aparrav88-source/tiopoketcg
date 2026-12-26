@@ -502,5 +502,181 @@
     "number": "023/025",
     "setCode": "CEL",
     "listingsCount": 47
+  },
+  {
+    "catalogId": 35898,
+    "productId": 250319,
+    "number": "2/102",
+    "setCode": "CCC",
+    "listingsCount": 17
+  },
+  {
+    "catalogId": 35899,
+    "productId": 250320,
+    "number": "4/102",
+    "setCode": "CCC",
+    "listingsCount": 29
+  },
+  {
+    "catalogId": 35897,
+    "productId": 250294,
+    "number": "8/82",
+    "setCode": "CCC",
+    "listingsCount": 21
+  },
+  {
+    "catalogId": 35907,
+    "productId": 250328,
+    "number": "9/95",
+    "setCode": "CCC",
+    "listingsCount": 14
+  },
+  {
+    "catalogId": 35912,
+    "productId": 250333,
+    "number": "15/106",
+    "setCode": "CCC",
+    "listingsCount": 20
+  },
+  {
+    "catalogId": 35902,
+    "productId": 250323,
+    "number": "15/82",
+    "setCode": "CCC",
+    "listingsCount": 15
+  },
+  {
+    "catalogId": 35903,
+    "productId": 250324,
+    "number": "15/132",
+    "setCode": "CCC",
+    "listingsCount": 21
+  },
+  {
+    "catalogId": 35900,
+    "productId": 250321,
+    "number": "15/102",
+    "setCode": "CCC",
+    "listingsCount": 21
+  },
+  {
+    "catalogId": 35911,
+    "productId": 250332,
+    "number": "17/17",
+    "setCode": "CCC",
+    "listingsCount": 13
+  },
+  {
+    "catalogId": 35905,
+    "productId": 250326,
+    "number": "20/111",
+    "setCode": "CCC",
+    "listingsCount": 20
+  },
+  {
+    "catalogId": 35904,
+    "productId": 250325,
+    "number": "24/53",
+    "setCode": "CCC",
+    "listingsCount": 22
+  },
+  {
+    "catalogId": 35918,
+    "productId": 250339,
+    "number": "54/99",
+    "setCode": "CCC",
+    "listingsCount": 3
+  },
+  {
+    "catalogId": 35921,
+    "productId": 250342,
+    "number": "60/145",
+    "setCode": "CCC",
+    "listingsCount": 4
+  },
+  {
+    "catalogId": 35906,
+    "productId": 250327,
+    "number": "66/64",
+    "setCode": "CCC",
+    "listingsCount": 12
+  },
+  {
+    "catalogId": 35901,
+    "productId": 250322,
+    "number": "73/102",
+    "setCode": "CCC",
+    "listingsCount": 24
+  },
+  {
+    "catalogId": 35920,
+    "productId": 250341,
+    "number": "76/108",
+    "setCode": "CCC",
+    "listingsCount": 19
+  },
+  {
+    "catalogId": 35908,
+    "productId": 250329,
+    "number": "86/109",
+    "setCode": "CCC",
+    "listingsCount": 18
+  },
+  {
+    "catalogId": 35909,
+    "productId": 250330,
+    "number": "88/92",
+    "setCode": "CCC",
+    "listingsCount": 23
+  },
+  {
+    "catalogId": 35910,
+    "productId": 250331,
+    "number": "93/101",
+    "setCode": "CCC",
+    "listingsCount": 3
+  },
+  {
+    "catalogId": 35919,
+    "productId": 250340,
+    "number": "97/146",
+    "setCode": "CCC",
+    "listingsCount": 6
+  },
+  {
+    "catalogId": 35915,
+    "productId": 250336,
+    "number": "107/123",
+    "setCode": "CCC",
+    "listingsCount": 4
+  },
+  {
+    "catalogId": 35913,
+    "productId": 250334,
+    "number": "109/111",
+    "setCode": "CCC",
+    "listingsCount": 6
+  },
+  {
+    "catalogId": 35916,
+    "productId": 250337,
+    "number": "113/114",
+    "setCode": "CCC",
+    "listingsCount": 16
+  },
+  {
+    "catalogId": 35917,
+    "productId": 250338,
+    "number": "114/114",
+    "setCode": "CCC",
+    "listingsCount": 12
+  },
+  {
+    "catalogId": 35914,
+    "productId": 250335,
+    "number": "145/147",
+    "setCode": "CCC",
+    "artist": "Shizurow",
+    "listingsCount": 0
   }
 ]
