@@ -2,14 +2,14 @@
  * Limited synchronization of factual prices displayed by public TCGmatch
  * catalog pages. No private endpoints, authentication, listing data or images.
  * Check robots.txt before every network run; stop on access limits.
- * Four reviewed cards + at most eight additional catalog requests per run.
+ * Five reviewed cards + at most eight additional catalog requests per run.
  */
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const out=path.join(root,'public/data/match'),cache=path.join(root,'.cache/tcgmatch');
-const domain='https://tcgmatch.cl',agent='tiopoketcg/0.1.6 (+https://github.com/aparrav88-source/tiopoketcg)';
+const domain='https://tcgmatch.cl',agent='tiopoketcg/0.1.7 (+https://github.com/aparrav88-source/tiopoketcg)';
 const limit=8;
 const seeds=JSON.parse(await fs.readFile(path.join(root,'scripts/match-seeds.json'),'utf8'));
 const read=async f=>{try{return JSON.parse(await fs.readFile(f,'utf8'))}catch{return null}};

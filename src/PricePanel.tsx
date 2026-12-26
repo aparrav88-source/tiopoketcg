@@ -9,7 +9,7 @@ export function CLPAmount({value,currency,rates,original=false}:{value:number;cu
 export function RateNote({rates,loading=false}:{rates:Rates;loading?:boolean}){
  return <div className="rate-note"><strong>Tipo de cambio de referencia</strong><div>{(['USD'] as const).map(c=>{const rate=rates[c];return <span key={c}>1 {c} = {rate?'$'+new Intl.NumberFormat('es-CL',{minimumFractionDigits:2,maximumFractionDigits:2}).format(rate.rate):'—'}{rate&&<small>{rate.date}{rate.cached?' · respaldo':''}</small>}</span>})}</div><p>{loading?'Consultando tipo de cambio…':'Fuente: '+fxSource+'. Conversión estimada, redondeada al peso; no es un precio del mercado chileno.'}</p></div>;
 }
-export default function PricePanel({quotes,rates,fxLoading,option,onAdd,marketLanguages}:{quotes:Quote[];rates:Rates;fxLoading:boolean;option?:Option;onAdd:(q:Quote)=>void;marketLanguages:string[]}){
+export default function PricePanel({quotes,rates,fxLoading,option,onAdd,marketLanguages,matchAvailable}:{quotes:Quote[];rates:Rates;fxLoading:boolean;option?:Option;onAdd:(q:Quote)=>void;marketLanguages:string[];matchAvailable:boolean}){
  const money=(v:number|undefined,c:Currency)=>typeof v!=='number'||!Number.isFinite(v)||v<=0?'—':<CLPAmount value={v} currency={c} rates={rates}/>;
  const sourceDate=(v:string)=>new Date(v).toLocaleDateString('es-CL',{timeZone:'America/Santiago',year:'numeric',month:'2-digit',day:'2-digit'});
  function row(language:string){const label=marketLanguageLabel(language),q=quotes.find(x=>x.price.language===language);
@@ -20,7 +20,7 @@ export default function PricePanel({quotes,rates,fxLoading,option,onAdd,marketLa
  return <section className="panel prices price-panel"><div className="price-heading"><div><h2>Precio de mercado</h2><p>TCGmatch · TCGplayer como respaldo</p></div><span className="currency-label">CLP</span></div>
  {!option&&<p className="notice">Selecciona la variante para consultar sus precios.</p>}
  <div className="price-table-wrap"><table className="price-table comparison-table"><thead><tr><th scope="col">Idioma</th><th scope="col">Mín.</th><th scope="col">Mercado</th><th scope="col">Máx.</th></tr></thead><tbody>{marketLanguages.map(row)}</tbody></table></div>
- <p className="micro price-explain">— Sin datos verificables. TCGmatch se sincroniza desde sus fichas públicas; si no hay una referencia por idioma, se consulta TCGplayer. Las referencias generales de TCGmatch no certifican el acabado.</p>
+ <p className="micro price-explain">{!option?'Selecciona un acabado para ver las referencias disponibles.':!matchAvailable?'No se encontró una ficha sincronizada de TCGmatch para esta carta. Puede tener precios en la plataforma; los guiones no indican que carezca de valor.':'— Sin precio verificable para ese idioma y variante. Las referencias generales de TCGmatch no certifican el acabado.'}</p>
  {quotes.some(q=>q.price.currency==='USD')&&<RateNote rates={rates} loading={fxLoading}/>}
  {quotes.some(q=>q.price.source==='TCGmatch')&&<p className="micro">TCGmatch: última captura de la fuente indicada en cada fila; no es una lectura en tiempo real.</p>}
  </section>

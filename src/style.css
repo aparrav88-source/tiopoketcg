@@ -84,3 +84,5 @@
 @media(max-width:720px){.visual-panel{padding:12px}.visual-panel .card-image{width:166px;height:232px}}
 /* v0.1.6 — published market data, one row per available language */
 .scope-note{display:block;font-size:10px;font-weight:400;color:#75634e;line-height:1.25;margin-top:4px}
+
+.variant-fixed{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px;margin:4px 0 18px;font-size:15px;font-weight:650;color:var(--teal)}.variant-fixed small{font-size:12px;font-weight:400;color:#62716e}

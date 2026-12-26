@@ -1,0 +1,53 @@
+import {chromium} from 'playwright';
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+const cards=JSON.parse(readFileSync(new URL('../src/snapshots.json',import.meta.url),'utf8'));
+const b=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
+const p=await b.newPage({viewport:{width:390,height:844},serviceWorkers:'block'});
+const errors=[];p.on('pageerror',e=>errors.push(e.message));
+await p.route('https://api.tcgdex.net/v2/**',async route=>{
+ const [,lang,type,key]=new URL(route.request().url()).pathname.split('/').slice(1);
+ const list=Object.entries(cards).filter(([k])=>k.startsWith(lang+':')).map(([,c])=>c);
+ const sets=[...new Map(list.map(c=>[c.set.id,c.set])).values()];
+ const data=type==='sets'?(key?{...sets.find(s=>s.id===key),cards:list.filter(c=>c.set.id===key)}:sets):key?list.find(c=>c.id===key):list;
+ await route.fulfill({status:data?200:404,json:data||{},headers:{'access-control-allow-origin':'*'}});
+});
+await p.route('https://api.frankfurter.dev/**',r=>r.fulfill({status:503,body:''}));
+await p.route('https://assets.tcgdex.net/**',r=>r.fulfill({status:404,body:''}));
+await p.route('https://tcgplayer-cdn.tcgplayer.com/**',r=>r.fulfill({status:404,body:''}));
+const search=async()=>{
+ await p.locator('#query').fill('CEL 005/025');
+ await p.getByRole('button',{name:'Buscar',exact:true}).first().click();
+ await p.getByRole('button',{name:/Pikachu.*Celebrations/}).first().click();
+ await p.getByRole('heading',{name:'Precio de mercado'}).waitFor();
+};
+await p.goto(process.env.TEST_URL||'http://127.0.0.1:4176/');
+await search();
+assert.equal(await p.getByRole('button',{name:'Holofoil',exact:true}).count(),0);
+assert.equal(await p.locator('.variant-fixed').innerText(),'Holofoil\nÚnica registrada');
+for(const [language,min,market,max] of [['Español','$5.000','$7.625','$10.000'],['Inglés','$4.500','$6.250','$15.000'],['Japonés','$12.000','$13.500','$15.000']]){
+ const row=p.getByRole('row').filter({has:p.getByRole('rowheader',{name:new RegExp('^'+language)})});
+ const cells=row.getByRole('cell');
+ assert.equal((await cells.nth(0).innerText()).trim(),min);
+ assert.equal((await cells.nth(1).innerText()).split('Agregar')[0].trim(),market);
+ assert.equal((await cells.nth(2).innerText()).trim(),max);
+ assert.equal(await row.getByRole('link',{name:'Ver fuente'}).getAttribute('href'),'https://tcgmatch.cl/producto/catalogo/35852');
+}
+assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+await p.getByRole('button',{name:'Agregar al carrito · Español · TCGmatch'}).click();
+await p.getByText('Español · Holofoil',{exact:true}).waitFor();
+await p.getByRole('button',{name:'Inicio',exact:true}).last().click();
+await p.route('**/data/match/250303.json',r=>r.fulfill({status:404,body:''}));
+await search();
+await p.getByText(/No se encontró una ficha sincronizada de TCGmatch/).waitFor();
+assert.deepEqual(await p.locator('table .market-value').allInnerTexts(),['—','—','—']);
+await p.getByRole('button',{name:'Inicio',exact:true}).last().click();
+await p.getByRole('button',{name:/Alakazam.*Twilight Masquerade/}).click();
+await p.getByRole('heading',{name:'Precio de mercado'}).waitFor();
+assert.equal(await p.getByRole('group',{name:'Variante'}).locator('[aria-pressed=true]').count(),0);
+await p.getByRole('button',{name:'Holofoil',exact:true}).click();
+assert.equal(await p.getByRole('button',{name:'Holofoil',exact:true}).getAttribute('aria-pressed'),'true');
+assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+assert.deepEqual(errors,[]);
+console.log('Celebrations: exact 9 CLP values, one finish without button, cart, missing snapshot, multi-finish selection: OK');
+await b.close();

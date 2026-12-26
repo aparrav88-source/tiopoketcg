@@ -10,7 +10,7 @@ export type Card=Brief&{japanListings?:JapaneseListing[];set:SetInfo;illustrator
 export type Result=Brief&{lang:Lang;set?:SetInfo;sample?:boolean};
 export type Price={id:string;currency:Currency;value:number;source:string;url:string;date:string;language:string;label:string;variant:string;low?:number;high?:number;scope?:'card'|'edition';productId?:number};
 export type CartItem={key:string;name:string;cardId:string;image?:string;lang:string;catalogLang?:Lang;variant:string;variantLabel?:string;price:Price;quantity:number};
-export const aliases:Record<string,string>={TWM:'sv06','30C':'30th',PAL:'sv02',SVI:'sv01',OBF:'sv03',MEW:'sv03.5',PAR:'sv04',PAF:'sv04.5',TEF:'sv05',SFA:'sv06.5',SCR:'sv07',SSP:'sv08',PRE:'sv08.5',JTG:'sv09',DRI:'sv10',BLK:'sv10.5b',WHT:'sv10.5w',SVP:'svp'};
+export const aliases:Record<string,string>={TWM:'sv06',CEL:'cel25','30C':'30th',PAL:'sv02',SVI:'sv01',OBF:'sv03',MEW:'sv03.5',PAR:'sv04',PAF:'sv04.5',TEF:'sv05',SFA:'sv06.5',SCR:'sv07',SSP:'sv08',PRE:'sv08.5',JTG:'sv09',DRI:'sv10',BLK:'sv10.5b',WHT:'sv10.5w',SVP:'svp'};
 export const normNumber=(v:string)=>v.toUpperCase().replace(/^(\D*)0+(?=\d)/,'$1');
 export function parseQuery(raw:string){
  const s=raw.toUpperCase().trim().replace(/\s*\/\s*/g,'/');

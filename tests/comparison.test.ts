@@ -73,3 +73,18 @@ test('Discovered Fuecoco ex has matching TCGdex product and real Chinese/Japanes
  assert.equal(quote.find(q=>q.price.language==='ja')?.price.value,800);
  assert.deepEqual(marketLanguages([p],[r],quote),['es','en','ja','zh']);
 });
+
+test('Pikachu Celebrations uses exact TCGmatch product and three language-specific prices; one known finish',()=>{
+ const prints=[make('en','cel25-5'),make('es','cel25-5')];
+ const [o,...others]=comparisonOptions(prints);
+ assert.equal(others.length,0);assert.equal(o.label,'Holofoil');assert.equal(o.members.length,2);
+ assert.deepEqual(getQuotes(o,[]),[]);
+ const r=record(250303);assert.ok(prints.every(p=>recordMatchesCard(r,p.card)));
+ const prices=getQuotes(o,[r]);assert.equal(prices.length,3);
+ for(const [lang,low,market,high] of [['es',5000,7625,10000],['en',4500,6250,15000],['ja',12000,13500,15000]]){
+  const price=prices.find(q=>q.price.language===lang)!.price;
+  assert.deepEqual([price.source,price.currency,price.low,price.value,price.high],['TCGmatch','CLP',low,market,high]);
+ }
+ assert.equal(prices.find(q=>q.price.language==='ja')?.price.scope,'card');
+ assert.deepEqual(marketLanguages(prints,[r],prices),['es','en','ja']);
+});

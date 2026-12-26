@@ -334,5 +334,173 @@
     "number": "024/167",
     "setCode": "TWM",
     "listingsCount": 109
+  },
+  {
+    "catalogId": 35849,
+    "productId": 250300,
+    "number": "001/025",
+    "setCode": "CEL",
+    "listingsCount": 67
+  },
+  {
+    "catalogId": 35850,
+    "productId": 250301,
+    "number": "002/025",
+    "setCode": "CEL",
+    "listingsCount": 60
+  },
+  {
+    "catalogId": 35847,
+    "productId": 250298,
+    "number": "003/025",
+    "setCode": "CEL",
+    "listingsCount": 69
+  },
+  {
+    "catalogId": 35851,
+    "productId": 250302,
+    "number": "004/025",
+    "setCode": "CEL",
+    "listingsCount": 70
+  },
+  {
+    "catalogId": 35852,
+    "productId": 250303,
+    "number": "005/025",
+    "setCode": "CEL",
+    "listingsCount": 55
+  },
+  {
+    "catalogId": 35853,
+    "productId": 250304,
+    "number": "006/025",
+    "setCode": "CEL",
+    "listingsCount": 33
+  },
+  {
+    "catalogId": 35854,
+    "productId": 250305,
+    "number": "007/025",
+    "setCode": "CEL",
+    "listingsCount": 23
+  },
+  {
+    "catalogId": 35855,
+    "productId": 250306,
+    "number": "008/025",
+    "setCode": "CEL",
+    "listingsCount": 41
+  },
+  {
+    "catalogId": 35856,
+    "productId": 250307,
+    "number": "009/025",
+    "setCode": "CEL",
+    "listingsCount": 32
+  },
+  {
+    "catalogId": 35857,
+    "productId": 250308,
+    "number": "010/025",
+    "setCode": "CEL",
+    "listingsCount": 71
+  },
+  {
+    "catalogId": 35858,
+    "productId": 250309,
+    "number": "011/025",
+    "setCode": "CEL",
+    "listingsCount": 55
+  },
+  {
+    "catalogId": 35859,
+    "productId": 250310,
+    "number": "012/025",
+    "setCode": "CEL",
+    "listingsCount": 73
+  },
+  {
+    "catalogId": 35860,
+    "productId": 250311,
+    "number": "013/025",
+    "setCode": "CEL",
+    "listingsCount": 61
+  },
+  {
+    "catalogId": 35846,
+    "productId": 250297,
+    "number": "014/025",
+    "setCode": "CEL",
+    "listingsCount": 55
+  },
+  {
+    "catalogId": 35896,
+    "productId": 600428,
+    "number": "014/083",
+    "setCode": "CEL",
+    "listingsCount": 0
+  },
+  {
+    "catalogId": 35861,
+    "productId": 250312,
+    "number": "015/025",
+    "setCode": "CEL",
+    "listingsCount": 28
+  },
+  {
+    "catalogId": 35862,
+    "productId": 250313,
+    "number": "016/025",
+    "setCode": "CEL",
+    "listingsCount": 59
+  },
+  {
+    "catalogId": 35863,
+    "productId": 250314,
+    "number": "017/025",
+    "setCode": "CEL",
+    "listingsCount": 59
+  },
+  {
+    "catalogId": 35848,
+    "productId": 250299,
+    "number": "018/025",
+    "setCode": "CEL",
+    "listingsCount": 62
+  },
+  {
+    "catalogId": 35864,
+    "productId": 250315,
+    "number": "019/025",
+    "setCode": "CEL",
+    "listingsCount": 85
+  },
+  {
+    "catalogId": 35845,
+    "productId": 250296,
+    "number": "020/025",
+    "setCode": "CEL",
+    "listingsCount": 72
+  },
+  {
+    "catalogId": 35865,
+    "productId": 250316,
+    "number": "021/025",
+    "setCode": "CEL",
+    "listingsCount": 29
+  },
+  {
+    "catalogId": 35866,
+    "productId": 250317,
+    "number": "022/025",
+    "setCode": "CEL",
+    "listingsCount": 47
+  },
+  {
+    "catalogId": 35867,
+    "productId": 250318,
+    "number": "023/025",
+    "setCode": "CEL",
+    "listingsCount": 47
   }
 ]
