@@ -1,4 +1,4 @@
-import type {Card,Lang,Result,Price} from './model.ts';
+import {parseJapanListings,type Card,type Lang,type Result,type Price} from './model.ts';
 import type {Quote,Print} from './comparison.ts';
 import {parseMatchRecord,marketCode} from './market.ts';
 import {parseGlobalRecord,bucketOf} from './globalPrices.ts';
@@ -150,6 +150,66 @@ export function parseCorpusGeneralPrice(p:CorpusPrint,v:Copy,market:any,raw:unkn
  // TCGCSV does not provide SKU language. Keep this reference general.
  return quoteFor(p,v,{id:'tcgcsv:'+sku+':'+v.id,currency:'USD',value:value.market,low:value.low,high:value.high,source:'TCGplayer',url:'https://www.tcgplayer.com/product/'+sku,date:rec.date,language:'unknown',reference:'general',label:'Referencia general · TCGCSV · impresión '+v.name,variant:v.id,scope:'edition',productId:sku});
 }
+// Category 85 is TCGplayer Pokémon Japan. The daily exported snapshot has
+// explicit set code + denominator + product number, not an unrelated western
+// printing. Match the chosen CardCorpus physical copy before assigning value.
+const japanBucket=(code:string)=>[...code].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,0)%16;
+const finishKey=(s:string)=>normalize(s).replace(/[ _-]+/g,'');
+const ballKind=(s:string)=>/MASTER\s*BALL/.test(normalize(s))?'master':/POKE\s*BALL/.test(normalize(s))?'poke':'';
+export function parseCorpusJapanPrice(p:CorpusPrint,v:Copy,raw:unknown,market?:any):Quote|undefined{
+ const code=normalize(p.ref.meta.code||p.ref.meta.printedCode||'');
+ const printed=p.ref.number.match(/^(\d{1,5})\s*\/\s*(\d{1,5})$/);
+ if(p.print.lang!=='ja'||!p.ref.set.startsWith('japanese/')||!printed||!code||!/^[A-Z0-9.]{1,24}$/.test(code)||!validCopies(p).some(c=>c.id===v.id))return;
+ const official=Number(printed[2]);
+ if(p.ref.meta.total!==undefined&&p.ref.meta.total!==official)return;
+ const card:Card={...p.print.card,localId:printed[1],set:{...p.print.card.set,id:code,cardCount:{official,total:official}}};
+ const rows=parseJapanListings(raw,card);
+ const mapped=market?.set===p.ref.set?byId(market.cards,p.ref.id)?.variants?.[v.id]?.tcgplayer:undefined;
+ const sku=Number.isSafeInteger(mapped?.product)&&mapped.product>0?mapped.product:undefined;
+ const pattern=ballKind(v.id+' '+v.name);
+ const finish=finishKey(v.finish||'');
+ const edition=finishKey(v.edition||'');
+ const standard=v.role==='standard'||v.id==='standard';
+ const ordinary=(!v.errorState||['NONE','NORMAL'].includes(finishKey(v.errorState)))&&(!v.material||['PAPER','CARDSTOCK'].includes(finishKey(v.material)))&&(!v.size||['STANDARD','REGULAR','NORMAL'].includes(finishKey(v.size)))&&!v.stamp;
+ const supportedFinish=['NONHOLO','NORMAL','HOLO','HOLOFOIL','REVERSEHOLO','REVERSEHOLOFOIL'].includes(finish);
+ if(!supportedFinish&&!sku)return;
+ if(!sku&&(!standard&&!pattern&&!(v.role==='parallel'&&(edition||finish.startsWith('REVERSEHOLO')))||!ordinary||edition&&!['FIRSTEDITION','1STEDITION','UNLIMITED'].includes(edition)))return;
+ const compatible=rows.filter(row=>{
+  if(sku&&row.productId!==sku)return false;
+  const suffix=row.name.match(/\s*\((?:Pok[eé]|Master) Ball Pattern\)\s*$/i);
+  const kind=suffix?ballKind(suffix[0]):'';
+  if(kind!==pattern||!matchesProductTitle(suffix?row.name.slice(0,suffix.index):row.name,p.ref.englishName,p.ref.number))return false;
+  const printing=finishKey(row.printing);
+  const mappedSubtype=typeof mapped?.subtype==='string'?finishKey(mapped.subtype):'';
+  if(sku&&mappedSubtype&&printing===mappedSubtype)return true;
+  const first=['FIRSTEDITION','1STEDITION'].includes(edition),unlimited=edition==='UNLIMITED';
+  const base=first?'1STEDITION':unlimited?'UNLIMITED':'';
+  if(pattern)return !edition&&['HOLOFOIL','REVERSEHOLOFOIL'].includes(printing);
+  if(['NONHOLO','NORMAL'].includes(finish))return printing===(base||'NORMAL');
+  if(['HOLO','HOLOFOIL'].includes(finish))return printing===base+'HOLOFOIL';
+  if(['REVERSEHOLO','REVERSEHOLOFOIL'].includes(finish))return printing===base+'REVERSEHOLOFOIL';
+  return false;
+ });
+ // Even unpriced duplicates are ambiguous: never select the cheapest or
+ // silently substitute a normal card for a parallel.
+ if(compatible.length!==1)return;
+ const row=compatible[0];if(!positive(row.market))return;
+ return quoteFor(p,v,{id:'tcgcsv:jp:'+row.productId+':'+v.id,currency:'USD',value:row.market,low:row.low??undefined,high:row.high??undefined,source:'TCGplayer',url:'https://www.tcgplayer.com/product/'+row.productId,date:row.date,language:'ja',label:'TCGplayer · Pokémon Japan vía TCGCSV · '+v.name,variant:v.id,scope:'edition',productId:row.productId});
+}
+async function japaneseCorpusBackup(p:CorpusPrint,v:Copy,market?:any){
+ const code=normalize(p.ref.meta.code||p.ref.meta.printedCode||'');
+ if(!/^[A-Z0-9.]{1,24}$/.test(code))return;
+ let failed=false;
+ try{
+  const packed=await json(base()+'data/jp-catalog/'+japanBucket(code)+'.json',true,false);
+  const q=parseCorpusJapanPrice(p,v,packed?.schema===1?packed.sets?.[code]:undefined,market);
+  if(q)return {quote:q,partial:false};
+ }catch{failed=true}
+ try{
+  const legacy=await json(base()+'data/jp/'+code+'.json',true,false);
+  return {quote:parseCorpusJapanPrice(p,v,legacy,market),partial:failed};
+ }catch{return {partial:true}}
+}
 export type CorpusPrices={quotes:Quote[];general?:Quote;partial:boolean};
 export async function loadCorpusPrices(family:Family,copy?:Copy):Promise<CorpusPrices>{
  let partial=family.partial;const quotes:Quote[]=[];const national:Quote[]=[];let general:Quote|undefined;
@@ -162,6 +222,10 @@ export async function loadCorpusPrices(family:Family,copy?:Copy):Promise<CorpusP
  const found=replies.flatMap(x=>x.status==='fulfilled'?[x.value]:[]);if(replies.some(x=>x.status==='rejected'))partial=true;
  // A product mapped to more than one printing language is not a language quote.
  for(const x of found){const q=x.q;if(!q)continue;const same=found.filter(y=>byId(y.market?.cards,y.p.ref.id)?.variants?.[y.v.id]?.tcgplayer?.product===q.price.productId);if(new Set(same.map(y=>y.p.print.lang)).size===1)quotes.push(q);else if(!general)general={...q,price:{...q.price,language:'unknown',reference:'general',label:'Referencia de mercado general'}};}
+ // Independent fallback: if CardCorpus prices or marketplace mapping failed,
+ // still try the verified Pokémon Japan snapshot for every Japanese member.
+ const jpReplies=await Promise.allSettled(members.filter(({p})=>p.print.lang==='ja').map(({p,v})=>japaneseCorpusBackup(p,v,found.find(x=>x.p===p)?.market)));
+ for(const r of jpReplies){if(r.status==='rejected'){partial=true;continue}if(r.value?.partial)partial=true;if(r.value?.quote)quotes.push(r.value.quote)}
  // The older TCGCSV catalog is retained as a general fallback by exact SKU,
  // set, printed number and finish. It does not certify language.
  for(const {p,v,q,market} of found){

@@ -2,6 +2,7 @@
  * Daily TCGplayer Pokémon Japan data snapshot, using TCGCSV's documented
  * server-side exports. Never call TCGCSV from the browser. No API key.
  * Only exact, unique set abbreviations + printed catalog number/denominator.
+ * CardCorpus supplies newer Japanese set metadata when TCGdex lags.
  * All downloaded groups are cached and re-used until last-updated.txt changes.
  */
 import fs from 'node:fs/promises';
@@ -43,6 +44,27 @@ export function buildSnapshot({set,group,products,prices,stamp}){
  }
  return {schema:1,setCode:code,official,sourceUpdated:date,groupId:group.groupId,cards};
 }
+// Merge verified code/printed-count metadata from both catalogues. Codes
+// with disagreeing counts or multiple ambiguous entries remain excluded.
+export function mergeJapanSets(dex,corpus){
+ const all=new Map(),conflicts=new Set();
+ function add(rows){
+  const seen=new Set();
+  for(const row of rows){
+   const code=safeCode(row.id),official=row.cardCount?.official;
+   if(!code||!Number.isInteger(official)||official<1)continue;
+   if(seen.has(code)){conflicts.add(code);continue}seen.add(code);
+   const old=all.get(code);
+   if(old&&old.cardCount.official!==official){conflicts.add(code);continue}
+   all.set(code,{id:code,cardCount:{official},date:row.date||old?.date||''});
+  }
+ }
+ add(Array.isArray(dex)?dex:[]);
+ if(corpus?.schema===1&&corpus.catalog==='japanese'&&corpus.sets&&typeof corpus.sets==='object'){
+  add(Object.entries(corpus.sets).filter(([id,m])=>id.startsWith('japanese/')&&m?.language==='ja').map(([,m])=>({id:m.code||m.printedCode,cardCount:{official:m.total},date:m.date})));
+ }
+ return [...all.values()].filter(x=>!conflicts.has(x.id)).sort((a,b)=>b.date.localeCompare(a.date)||a.id.localeCompare(b.id));
+}
 async function readJSON(file){try{return JSON.parse(await fs.readFile(file,'utf8'))}catch{return null}}
 async function writeJSON(file,data){await fs.mkdir(path.dirname(file),{recursive:true});await fs.writeFile(file+'.tmp',JSON.stringify(data));await fs.rename(file+'.tmp',file)}
 async function get(url,json=true){
@@ -57,6 +79,7 @@ async function main(){
  for(const entry of await fs.readdir(cache)){if(!/^[A-Z0-9.]+\.json$/.test(entry))continue;const old=await readJSON(path.join(cache,entry)), seed=await readJSON(path.join(out,entry));if(old?.schema===1&&(!seed||old.sourceUpdated>=seed.sourceUpdated))await writeJSON(path.join(out,entry),old)}
  const fixtureDir=process.env.TCGJP_FIXTURE_DIR;
  let stamp,groups,sets;
+ const corpus=await readJSON(path.join(root,'public/data/corpus/japanese.json'));
  if(fixtureDir){
   // Verified captured provider responses can be used to reproduce a local validation without repeat requests.
   stamp=(await fs.readFile(path.join(fixtureDir,'tcgcsv_lastupdated.txt'),'utf8')).trim();
@@ -64,19 +87,22 @@ async function main(){
   sets=await readJSON(path.join(fixtureDir,'tcgdex_jp_sets.json'));
  }else{
   stamp=(await get('https://tcgcsv.com/last-updated.txt',false)).trim();
-  const previous=await readJSON(path.join(cache,'sync-meta.json'));
-  if(previous?.sourceUpdated===stampDate(stamp)&&previous.complete){console.log('Already synchronized for '+stamp);return}
   groups=await get(api+'/groups');
-  sets=await get('https://api.tcgdex.net/v2/ja/sets');
+  try{sets=await get('https://api.tcgdex.net/v2/ja/sets')}catch(e){console.warn('TCGdex metadata unavailable; using CardCorpus:',e.message);sets=[]}
  }
  const date=stampDate(stamp);
- if(!date||!groups?.success||!Array.isArray(groups.results)||!Array.isArray(sets))throw Error('Could not validate catalog version');
+ if(!date||!groups?.success||!Array.isArray(groups.results))throw Error('Could not validate catalog version');
+ sets=mergeJapanSets(sets,corpus);
+ if(!sets.length)throw Error('No verified Japanese sets');
  const chosen=process.env.TCGJP_SETS?.split(',').map(x=>x.toUpperCase());
  const map=new Map();
  for(const g of groups.results){const code=safeCode(g.abbreviation);if(code&&g.categoryId===85){const all=map.get(code)||[];all.push(g);map.set(code,all)}}
  // Reject ambiguous provider or catalog abbreviations.
  const seen=new Map();for(const s of sets){const c=safeCode(s.id);if(c)seen.set(c,(seen.get(c)||0)+1)}
  const targets=sets.filter(s=>{const c=safeCode(s.id);return c&&(!chosen||chosen.includes(c))&&seen.get(c)===1&&map.get(c)?.length===1&&Number.isInteger(s.cardCount?.official)&&s.cardCount.official>0});
+ const signature=targets.map(s=>safeCode(s.id)+':'+s.cardCount.official+':'+map.get(safeCode(s.id))[0].groupId).sort().join('|');
+ const prevMeta=await readJSON(path.join(cache,'sync-meta.json'));
+ if(!chosen&&!fixtureDir&&prevMeta?.sourceUpdated===date&&prevMeta.complete&&prevMeta.signature===signature){console.log('Already synchronized for '+stamp);return}
  console.log('Exact set-code matches:',targets.length,'data:',date);
  let success=0,failed=0,stop=false;
  for(const set of targets){
@@ -93,7 +119,7 @@ async function main(){
   }catch(e){console.warn(code,e.message);failed++;if([401,403,429].includes(e.status)){stop=true;break}}
  }
  // Set complete only for an unrestricted, successful pass; partial runs never hide gaps.
- await writeJSON(path.join(cache,'sync-meta.json'),{sourceUpdated:date,complete:!chosen&&!fixtureDir&&!failed&&!stop,success,failed});
+ await writeJSON(path.join(cache,'sync-meta.json'),{sourceUpdated:date,complete:!chosen&&!fixtureDir&&!failed&&!stop,signature,success,failed});
  console.log('Validated sets:',success,'failed:',failed);
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))main().catch(e=>{console.error(e.message);process.exitCode=1});
