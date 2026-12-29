@@ -1,0 +1,16 @@
+node_modules/
+dist/
+public/ocr/
+playwright-report/
+test-results/
+.env*
+.DS_Store
+
+.cache/tcgcsv-jp/
+
+.cache/tcgmatch/
+.cache/corpus-recent/
+.cache/tcgcsv-global/
+.cache/tcg-recent/
+worker/.wrangler/
+worker/.dev.vars*

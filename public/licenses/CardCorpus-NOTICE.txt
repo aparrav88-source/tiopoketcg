@@ -1,0 +1,3 @@
+CardCorpus Pokémon Card Dataset — https://github.com/cardcorpus/pokemon-card-dataset
+Metadata is licensed under CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+tiopoketcg selects four printing catalogs, transforms their fields into compact search indexes and preserves source IDs. Prices and images are retrieved from provider endpoints on demand. Pokémon artwork, logos and other third-party intellectual property remain the property of their respective rights holders. This independent app is not affiliated with Pokémon, CardCorpus, TCGmatch or TCGplayer.

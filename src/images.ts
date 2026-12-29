@@ -30,9 +30,9 @@ export function imageCandidates(card:ImageCard,lang:Lang,variant?:string,small=f
  function append(c:ImageCard,l:Lang,v?:string,related=false,localUrl?:string,product?:number){
   const prefix=(related?'Impresión relacionada · ':'')+({en:'Inglés',es:'Español (Europa)','es-mx':'Español (Latinoamérica)',ja:'Japonés'}[l])+' · '+c.id+' · ';
   const listing=c.japanListings?.find(x=>listingId(x)===v);
-  const catalog=()=>{if(c.image)for(const quality of small?['low','high']:['high','low'])out.push({url:c.image+'/'+quality+'.webp',note:prefix+'Imagen TCGdex · el acabado puede variar'});};
+  const catalog=()=>{if(c.image&&c.image.startsWith('https://img.cardcorpus.com/')){out.push({url:c.image.replace(/\/s1\/(?:240|480|960)\//,'/s1/'+(small?'240':'960')+'/'),note:prefix+'Imagen CardCorpus'});return;}if(c.image)for(const quality of small?['low','high']:['high','low'])out.push({url:c.image+'/'+quality+'.webp',note:prefix+'Imagen TCGdex · el acabado puede variar'});};
   const products=()=>{for(const id of product?[product]:productIds(c,v))for(const width of small?[200,400]:[400,200])out.push({url:cdn(id,width),note:prefix+'Imagen TCGplayer · '+(listing?'producto de la variante; acabado puede variar':'idioma o acabado pueden variar')});};
-  if(listing||product){products();catalog()}else{catalog();products()}
+  if(c.image?.startsWith("https://img.cardcorpus.com/")){catalog();products()}else if(listing||product){products();catalog()}else{catalog();products()}
   if(localUrl&&l==='en')out.push({url:localUrl,note:prefix+'Fotografía de referencia · el acabado puede variar',local:true});
  }
  append(card,lang,variant,false,local,savedProduct);

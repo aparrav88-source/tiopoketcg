@@ -1,0 +1,60 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> tiopoketcg@0.2.0 test
+> node --experimental-strip-types --test tests/*.test.ts
+
+✔ M6a Pikachu corresponds to 30th-052, not number matching; dedup TCGplayer and keep Japanese separate (12.913911ms)
+✔ Poké Ball, Master Ball, normal and western generic reverse remain independent (4.009445ms)
+✔ TCGmatch is primary, Korean is discovered, values not mid; variant scope is disclosed (2.52145ms)
+✔ Mewtwo values match source and TCGplayer Japanese fallback; one line per language (2.601147ms)
+✔ exact Japanese SKU images precede base images, missing M6a catalog image resolves CDN (5.680871ms)
+✔ Discovered Fuecoco ex has matching TCGdex product and real Chinese/Japanese market rows (0.700273ms)
+✔ Pikachu Celebrations uses exact TCGmatch product and three language-specific prices; one known finish (0.805078ms)
+✔ Classic Collection printed 4/102 resolves separate SKU and prices from original Base Set (0.662908ms)
+✔ Base Set localized variants deduplicate and do not transfer unlimited prices to rare subtypes (1.210866ms)
+✔ USD and EUR converted using verified reference rates, CLP stays intact (1.332356ms)
+✔ Cart sums rounded unit values, counts missing FX and retains original amounts (9.490881ms)
+✔ FX provider refresh validates currency, keeps fallback on error (4.81325ms)
+✔ Complete published category export, no per-card seed list and all 32 buckets validated (220.268255ms)
+✔ Snorlax ex 076/131: real market reference, no language guessing or cart eligibility (6.52748ms)
+✔ Other editions and cards not mentioned by the user work without local market seeds (17.082912ms)
+✔ Reject wrong edition, product, denominator and mismatched subtype (6.551096ms)
+✔ Export joins card numbers and pricing only within the same valid group (1.230835ms)
+✔ Recent cards: initial release, new observed IDs and five-item cap (0.831276ms)
+✔ Japanese compact export preserves exact set code and marked prices (16.306707ms)
+✔ Complete alternative identity index is internally consistent across all 12 shards (150.411678ms)
+✔ The exact five current home cards each have verified market price with and without TCGdex SKU (8.834984ms)
+✔ Missing flags can be restored from a matched product only; distinct special finishes remain unpriced (0.593266ms)
+✔ Catalogue joins require exact number, edition, name, and a unique product (1.366786ms)
+✔ Only TCGplayer contributes international prices; no fake Japanese price (1.535455ms)
+✔ TCGmatch links validated per edition and manual reference requires confirmation (0.606515ms)
+✔ Legacy cart kept without unapproved values in cart or CSV (1.455467ms)
+✔ Verified TCGplayer Pokémon Japan snapshot: Poké Ball and Master Ball are distinct (1.966151ms)
+✔ M6a 046/103: actual TCGplayer Holofoil, not catalogue normal (0.601958ms)
+✔ Reject wrong edition, denominator, malformed prices; no value for unmatched variants (5.207512ms)
+✔ Extracts only public by-language market, never uses listed median; validates identity (4.543462ms)
+✔ Respects source robots rules; only catalog paths allowed (0.814862ms)
+✔ Only exact public Pokémon product listings are discoverable (0.406449ms)
+✔ Every reported language is recognized or labelled from the source, unknown omitted (0.269838ms)
+✔ Código moderno y numeración japonesa (2.827802ms)
+✔ OCR normaliza espacios y código (1.332575ms)
+✔ No atribuye precios internacionales a idioma (0.879818ms)
+✔ Carrito separa monedas y exporta fuente (0.692342ms)
+✔ All 25 Classic Collection reprints use verified printed numbers; normal set denominator never substituted (18.714569ms)
+✔ Verified Classic Collection product IDs override two erroneous base Celebrations IDs (0.199474ms)
+✔ Daily data join rejects impostor editions, denominator, and duplicate pricing identifiers (3.112431ms)
+✔ TCGmatch endpoint verifies exact edition, code and number, rejects duplicates (3.205019ms)
+✔ Official API integration contract (mock only), no language invented (4.520019ms)
+✔ Empty API price stays empty; quota vs throttle separated (1.378444ms)
+✔ Exact collector numbers and Japanese codes, zero padding, name (1.591017ms)
+✔ Exact price, product linkage and date required; no related finish (0.653223ms)
+✔ OCR searches both corners, confirms modern code twice and flags secret rare (1.022589ms)
+✔ Explicit language counterpart: unique standard print can omit the anniversary stamp metadata, not a special parallel (0.234647ms)
+ℹ tests 47
+ℹ suites 0
+ℹ pass 47
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 915.52416

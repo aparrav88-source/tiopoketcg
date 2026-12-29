@@ -155,7 +155,7 @@ export async function loadGlobalFamily(prints:Print[]):Promise<{records:GlobalRe
  return {records:replies.flat(),partial};
 }
 export type RecentCard=Result&{releaseDate?:string;observedAt?:string};
-export type RecentFeed={schema:1;source:'TCGdex';mode:'released'|'observed';checkedAt:string;cards:RecentCard[]};
+export type RecentFeed={schema:1;source:'TCGdex'|'CardCorpus';mode:'released'|'observed';checkedAt:string;cards:RecentCard[]};
 export async function loadRecent():Promise<RecentFeed|undefined>{
  try{
   const r=await fetch(asset('data/recent.json'),{signal:AbortSignal.timeout(5000),cache:'no-store'});

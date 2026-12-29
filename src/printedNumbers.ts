@@ -228,7 +228,8 @@ export const printedNumbers:Record<string,PrintedIdentity> = {
   }
 };
 // A printed number is not the number of cards in a reprint collection.
-export function collectorCode(card:Pick<Brief,'id'|'localId'>&{set?:SetInfo}){
+export function collectorCode(card:Pick<Brief,'id'|'localId'|'collectorNumber'>&{set?:SetInfo}){
+ if(card.collectorNumber)return card.collectorNumber;
  const entry=printedNumbers[card.id];
  return entry?.number||card.localId+(card.set?.cardCount?.official?'/'+card.set.cardCount.official:'');
 }

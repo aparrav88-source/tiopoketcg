@@ -105,3 +105,90 @@
 .hero:has(.hero-text:only-child){display:block}
 .hero:has(.hero-text:only-child) .hero-text{max-width:100%}
 .recent-section{margin-top:24px}
+
+/* v0.1.11 — mobile app shell: only the content region scrolls vertically. */
+:root{overscroll-behavior-x:none}
+.card-preview-trigger{display:flex;align-items:center;justify-content:center;width:100%;height:100%;padding:0;border:0;border-radius:8px;touch-action:manipulation;cursor:zoom-in}
+.card-preview-trigger:focus-visible{outline-offset:-3px}
+.card-preview-link{font-size:12px;color:var(--teal);font-weight:650;text-decoration:underline;text-underline-offset:3px;padding:5px 10px;min-height:32px;margin:-7px 0 0;touch-action:manipulation}
+.visual-panel:has(.card-preview-link) .image-source{margin-top:0}
+.card-lightbox{
+  box-sizing:border-box;position:fixed;inset:0;margin:0;padding:0;
+  width:100%;max-width:none;height:100%;max-height:none;height:100dvh;
+  height:var(--app-viewport-height,100dvh);
+  border:0;border-radius:0;background:#132423f7;color:#fff;
+  overflow:hidden;overscroll-behavior:none;touch-action:none;
+}
+.card-lightbox[open]{display:flex;flex-direction:column;animation:lightbox-enter 180ms ease-out both}
+.card-lightbox::backdrop{background:#132423;touch-action:none}
+.card-lightbox[data-closing=true]{animation:lightbox-exit 180ms ease-in both}
+.lightbox-toolbar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left));
+  flex:0 0 auto;min-width:0
+}
+.lightbox-toolbar h2{color:#fff;font-size:15px;font-weight:650;margin:0;letter-spacing:0;overflow-wrap:anywhere}
+.lightbox-close{display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;border-radius:50%;color:#fff;background:#ffffff20;border:1px solid #ffffff33;touch-action:none}
+.lightbox-close:hover{background:#ffffff36}
+.lightbox-stage{
+  min-height:0;min-width:0;flex:1 1 0;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  padding:0 max(12px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))
+}
+.lightbox-image{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;flex:0 1 auto;min-width:0;min-height:0;border-radius:8px;user-select:none;-webkit-user-drag:none;touch-action:none;animation:card-lightbox-enter 180ms ease-out both}
+.lightbox-error{max-width:300px;text-align:center;color:#fff;padding:16px}
+@keyframes lightbox-enter{from{opacity:0}to{opacity:1}}
+@keyframes lightbox-exit{from{opacity:1}to{opacity:0}}
+@keyframes card-lightbox-enter{from{transform:scale(.96);opacity:.65}to{transform:scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.card-lightbox[open],.card-lightbox[data-closing=true],.lightbox-image{animation:none}}
+@media(max-width:720px){
+ html,body{width:100%;height:100%;max-width:100%;margin:0;overflow:hidden;overscroll-behavior:none;touch-action:pan-y}
+ #root{width:100%;max-width:100%;height:100vh;height:100dvh;height:var(--app-viewport-height,100dvh);display:flex;flex-direction:column;overflow:hidden;touch-action:pan-y}
+ .topbar{flex:0 0 auto;position:relative;top:auto;z-index:5;padding-top:env(safe-area-inset-top)}
+ .top-inner{width:100%;min-width:0;gap:12px;padding-right:max(16px,env(safe-area-inset-right));padding-left:max(16px,env(safe-area-inset-left))}
+ .brand{min-width:0;gap:7px;flex-shrink:1}
+ .brand img{flex:0 0 42px}
+ .brand>span{min-width:0;overflow-wrap:anywhere}
+ .cart-button{flex-shrink:0}
+ .container{
+  width:100%;min-width:0;min-height:0;flex:1 1 0;max-width:100%;
+  margin:0 auto;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;touch-action:pan-y;
+  padding:14px max(14px,env(safe-area-inset-right)) 16px max(14px,env(safe-area-inset-left));
+  -webkit-overflow-scrolling:touch;scrollbar-width:none
+ }
+ .container::-webkit-scrollbar{display:none}
+ .mobile-nav{position:relative;inset:auto;flex:0 0 auto;width:100%;min-width:0;padding-right:max(12px,env(safe-area-inset-right));padding-left:max(12px,env(safe-area-inset-left));padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+ .mobile-nav button{flex:1;min-width:0;min-height:44px}
+ .mobile-nav b{right:calc(50% - 23px)}
+ .container>*,.panel,.hero,.section-head>div,.search-input,.search-filters,.search-input input,.cart-grid>*,.cart-copy,.cart-subtotal{min-width:0;max-width:100%}
+ .panel,.hero-text,.section-head,.cart-copy,.cart-subtotal,.result-copy,.summary{overflow-wrap:anywhere}
+ .search-input input,select,textarea,input:not([type=checkbox]):not([type=radio]):not([type=file]){font-size:16px}
+ .search-filters select{max-width:100%}
+ .search-input>svg{flex:none}
+ .cart-title{flex-wrap:wrap}
+ .cart-item .cart-subtotal{flex-shrink:1;text-align:right}
+ .cart-item .cart-copy{flex:1 1 0}
+ .card-image{max-width:100%}
+ .camera-frame{min-height:min(230px,40vh)}
+ .camera-frame video,.camera-frame img{max-height:min(420px,54dvh)}
+}
+@media(max-width:350px){.top-inner{gap:8px;padding-left:10px;padding-right:10px}.brand{font-size:20px}.brand img{width:38px;height:38px;flex-basis:38px}.cart-button{padding:8px}.hero-text{padding:22px 16px 16px}.hero h1{font-size:34px}.panel{padding:12px}.search-input input{font-size:16px}.search-input .primary{padding:8px}.cart-item .quantity{gap:5px}}
+/* v0.2: compact mobile-first details and one-time print disambiguation */
+.card-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0 10px}
+.card-facts div{min-width:0;padding:8px 10px;background:#f4f8f7;border-radius:10px}
+.card-facts dt{font-size:.75rem;color:#62736f}.card-facts dd{margin:3px 0 0;font-size:.9rem;font-weight:600;overflow-wrap:anywhere}
+.copy-confirm{margin:16px 0}.copy-confirm h2{margin:0 0 8px}.copy-confirm p{color:#65736d}
+.copy-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:15px 0}
+.copy-choice{display:flex;flex-direction:column;align-items:center;gap:6px;border:1px solid #d8e6e2;border-radius:12px;padding:10px;background:white;min-width:0;text-align:center;color:inherit}
+.copy-choice .card-image.small{width:88px;height:125px}.copy-choice small{font-size:.68rem;color:#6b7975;overflow-wrap:anywhere}.copy-choice strong{font-size:.85rem}
+.national-button{margin:14px 0 8px;white-space:normal}
+@media(max-width:720px){.copy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.card-facts{font-size:.85rem}.price-table th,.price-table td{overflow-wrap:anywhere}.price-table .quote-date{overflow-wrap:anywhere}.copy-choice .card-image.small{width:85px;height:119px}}
+/* Compact mobile home: prioritize scanning, search and the recent feed. */
+@media(max-width:720px){
+ .hero-text{padding:20px 22px 18px}
+ .hero h1{font-size:clamp(28px,8vw,36px);line-height:1.12;margin:0 0 10px}
+ .hero p{font-size:14px;line-height:1.4;margin:0 0 14px}
+ .hero .primary.large{min-height:44px;padding:10px 16px}
+ .hero{margin-bottom:14px}
+ .search-panel .section-head{margin-bottom:8px}
+ .price-table .quote-date{font-size:10px}
+}
