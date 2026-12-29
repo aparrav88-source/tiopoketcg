@@ -37,6 +37,20 @@ try{
   await recognized('CAMERA');
   await p.waitForFunction(()=>window.__streams?.length>0&&window.__streams.every(s=>s.getTracks().every(t=>t.readyState==='ended')));
   console.log('PASS: camera opened directly, automatic recognition, tracks released');
+  // Native capture is optional, not required for auto scanning. It must
+  // release the live stream before opening the file chooser and then use
+  // the existing photo flow when an image is selected.
+  await home();await p.getByRole('button',{name:'Escanear carta',exact:true}).click();
+  await p.waitForFunction(()=>document.querySelector('video')?.srcObject?.active,{},{timeout:15000});
+  assert.equal(await p.locator('input[capture="environment"]').count(),1);
+  const native=p.waitForEvent('filechooser');
+  await p.getByRole('button',{name:'Tomar foto',exact:true}).click();
+  const picker=await native;
+  await p.waitForFunction(()=>window.__streams?.length>0&&window.__streams.every(s=>s.getTracks().every(t=>t.readyState==='ended')));
+  await picker.setFiles(photo);
+  await p.getByRole('heading',{name:'Leer fotografía'}).waitFor();
+  await recognized('NATIVE STILL FALLBACK');
+  console.log('PASS: optional native photo uses photo OCR and releases live camera');
  }
  console.log('PASS: separate direct actions, full frame OCR without capture button');
 }finally{await browser.close();server.close()}

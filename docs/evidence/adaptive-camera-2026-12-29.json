@@ -1,0 +1,63 @@
+{
+  "environment": "OCR local en Node con preprocesamiento Pillow; no hardware móvil",
+  "unitTests": 65,
+  "build": "passed",
+  "results": [
+    {
+      "variant": "original",
+      "camera": false,
+      "passes": 7,
+      "seconds": 7.1,
+      "query": "064/128",
+      "observations": 3,
+      "automatic": true,
+      "direct": false,
+      "card": "Mewtwo"
+    },
+    {
+      "variant": "original",
+      "camera": true,
+      "passes": 3,
+      "seconds": 2.5,
+      "query": "064/128",
+      "observations": 2,
+      "automatic": true,
+      "direct": false,
+      "card": "Mewtwo"
+    },
+    {
+      "variant": "camera",
+      "camera": true,
+      "passes": 4,
+      "seconds": 3.7,
+      "query": "064/128",
+      "observations": 2,
+      "automatic": true,
+      "direct": false,
+      "card": "Mewtwo"
+    },
+    {
+      "variant": "original",
+      "camera": true,
+      "passes": 2,
+      "seconds": 1.2,
+      "query": "82/167",
+      "observations": 2,
+      "automatic": true,
+      "direct": false,
+      "card": "Alakazam"
+    },
+    {
+      "variant": "camera",
+      "camera": true,
+      "passes": 2,
+      "seconds": 1.1,
+      "query": "082/167",
+      "observations": 2,
+      "automatic": true,
+      "direct": false,
+      "card": "Alakazam"
+    }
+  ],
+  "browserTest": "not executed; Chromium executable unavailable"
+}

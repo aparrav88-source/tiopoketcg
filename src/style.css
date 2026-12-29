@@ -206,3 +206,7 @@
  .scanner .camera-frame{min-height:180px}
 }
 @media(max-width:350px){.scan-actions .large{font-size:12px;padding:10px 6px}.scan-actions svg{width:17px;height:17px}}
+/* Optional native still capture: the automatic scan remains the default. */
+.scan-fallback{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.scan-fallback .micro{flex-basis:100%;margin:0}
+.scan-fallback .secondary{min-height:44px;white-space:normal}
