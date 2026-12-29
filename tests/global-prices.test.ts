@@ -20,11 +20,11 @@ test('Complete published category export, no per-card seed list and all 32 bucke
  }
  assert.equal(count,coverage.products);assert.ok(count>20000);
 });
-test('Snorlax ex 076/131: real market reference, no language guessing or cart eligibility',()=>{
+test('Snorlax ex 076/131: real market reference, no language guessing; eligible as general reference',()=>{
  const c=card('snorlax'),opts=options(c),normal=opts.find(o=>o.label==='Holofoil')!;
  const rows=records(c);assert.ok(rows.some(r=>r.id===610431&&globalMatchesCard(r,c)));
  const q=generalQuote(normal,[],rows)!;assert.equal(q.price.productId,610431);assert.equal(q.price.value,rows.find(r=>r.id===610431)!.values.find(v=>v.printing==='Holofoil')!.market);assert.match(q.price.label,/TCGCSV/);
- assert.equal(q.price.language,'unknown');assert.equal(isAllowedPrice(q.price),false);assert.deepEqual(getQuotes(normal,[]),[]);
+ assert.equal(q.price.language,'unknown');assert.equal(isAllowedPrice(q.price),true);assert.equal(q.price.reference,'general');assert.deepEqual(getQuotes(normal,[]),[]);
  const extras=opts.filter(o=>o!==normal);assert.equal(extras.length,2);for(const o of extras)assert.equal(generalQuote(o,[],rows),undefined);
 });
 test('Other editions and cards not mentioned by the user work without local market seeds',()=>{

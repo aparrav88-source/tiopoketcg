@@ -42,7 +42,7 @@ function printingFor(card:Card,variant:string,r:GlobalRecord){
  return found.length===1?found[0]:undefined;
 }
 /** A general quote has no verified printing language. The renderer shows
- * it as a general reference row in the same table, not a language/cart item. */
+ * it as a general reference row in the same table, and allows it as an explicit general cart reference. */
 export function generalQuote(option:Option|undefined,match:MatchRecord[],global:GlobalRecord[]):Quote|undefined{
  if(!option)return;
  const choices:Quote[]=[];
@@ -74,7 +74,7 @@ export function generalQuote(option:Option|undefined,match:MatchRecord[],global:
    const own=list.filter(q=>q.print===member.print&&q.variant===member.variant);
    if(!own.length||new Set(own.map(q=>q.price.productId)).size!==1)continue;
    own.sort((a,b)=>Date.parse(b.price.date)-Date.parse(a.price.date));
-   return own[0];
+   return {...own[0],price:{...own[0].price,reference:'general'}};
   }
  }
 }

@@ -32,7 +32,7 @@ test('The exact five current home cards each have verified market price with and
    const c=withoutSku?{...card,pricing:undefined,variants_detailed:[] as [],marketIdentity:i}:{...card,marketIdentity:i};
    for(const o of comparisonOptions([{card:c,lang:'en',cached:false}])){
     const q=generalQuote(o,[],[record]);assert.ok(q,card.id+' '+o.label);
-    const price=q.price;assert.equal(price.productId,i.productId);assert.equal(price.language,'unknown');assert.equal(price.source,'TCGplayer');assert.equal(price.url,'https://www.tcgplayer.com/product/'+i.productId);assert.ok(price.value>0);assert.equal(isAllowedPrice(price),false);
+    const price=q.price;assert.equal(price.productId,i.productId);assert.equal(price.language,'unknown');assert.equal(price.source,'TCGplayer');assert.equal(price.url,'https://www.tcgplayer.com/product/'+i.productId);assert.ok(price.value>0);assert.equal(isAllowedPrice(price),true);assert.equal(price.reference,'general');
     assert.deepEqual(getQuotes(o,[]),[]);
    }
   }

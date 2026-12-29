@@ -19,6 +19,7 @@ export function marketCode(raw:string):string|undefined{
  if(/^[a-z][a-z ]{1,39}$/.test(key))return 'provider:'+key;
 }
 export function marketLanguageLabel(code:string):string{
+ if(code==='unknown')return 'Sin desglose por idioma';
  if(code==='es')return 'Español';
  if(code==='es-mx'||code==='es-MX')return 'Español (Latinoamérica)';
  if(code==='zh-Hans')return 'Chino simplificado';if(code==='zh-Hant')return 'Chino tradicional';

@@ -23,7 +23,7 @@ test('All three real home promos: exact product and general market restored, no 
   const quote=parseCorpusGeneralPrice(p,v,market,x.record);
   assert.equal(quote?.price.value,x.record.values[0].market);
   assert.equal(quote?.price.productId,x.record.id);
-  assert.equal(quote?.price.language,'unknown');
+  assert.equal(quote?.price.language,'unknown');assert.equal(quote?.price.reference,'general');
   assert.equal(quote?.price.source,'TCGplayer');
  }
 });

@@ -9,7 +9,7 @@ export type Pricing={tcgplayer?:({unit:string;updated:string}&Record<string,unkn
 export type JapaneseListing={productId:number;name:string;printing:string;market:number|null;low:number|null;high:number|null;date:string};
 export type Card=Brief&{marketIdentity?:MarketIdentity;identityUnavailable?:boolean;japanListings?:JapaneseListing[];set:SetInfo;illustrator?:string;rarity?:string;variants?:Record<string,boolean>;variants_detailed?:{type:string;subtype?:string;size?:string;foil?:string;stamp?:string[];variantId:string;pricing?:Pricing;thirdParty?:{tcgplayer?:number}}[];pricing?:Pricing;dexId?:number[]};
 export type Result=Brief&{lang:Lang;set?:SetInfo;sample?:boolean;corpus?:import("./corpus").CorpusRef};
-export type Price={id:string;currency:Currency;value:number;source:string;url:string;date:string;language:string;label:string;variant:string;low?:number;high?:number;scope?:'card'|'edition';productId?:number};
+export type Price={id:string;currency:Currency;value:number;source:string;url:string;date:string;language:string;label:string;variant:string;low?:number;high?:number;scope?:'card'|'edition';productId?:number;reference?:'general'};
 export type CartItem={key:string;name:string;cardId:string;image?:string;lang:string;catalogLang?:Lang;variant:string;variantLabel?:string;price:Price;quantity:number};
 export const aliases:Record<string,string>={TWM:'sv06',CEL:'cel25',CCC:'cel25cc',BS:'base1',DLR:'me06','30C':'30th',PAL:'sv02',SVI:'sv01',OBF:'sv03',MEW:'sv03.5',PAR:'sv04',PAF:'sv04.5',TEF:'sv05',SFA:'sv06.5',SCR:'sv07',SSP:'sv08',PRE:'sv08.5',JTG:'sv09',DRI:'sv10',BLK:'sv10.5b',WHT:'sv10.5w',SVP:'svp'};
 export const normNumber=(v:string)=>v.toUpperCase().replace(/^(\D*)0+(?=\d)/,'$1');
@@ -109,9 +109,20 @@ export function internationalPrices(card:Card,variant:string):Price[]{
 }
 export function addItem(cart:CartItem[],item:CartItem){return cart.some(x=>x.key===item.key)?cart.map(x=>x.key===item.key?{...x,quantity:x.quantity+1}:x):[...cart,item]}
 export function totals(cart:CartItem[]){return cart.reduce((r,x)=>({...r,[x.price.currency]:r[x.price.currency]+x.price.value*x.quantity}),{CLP:0,USD:0,EUR:0,JPY:0})}
-export function csv(cart:CartItem[]){const cell=(v:unknown)=>'"'+String(v??'').replace(/"/g,'""')+'"';return '\uFEFF'+[['Carta','ID','Idioma carta','Variante','Moneda','Precio','Cantidad','Subtotal','Fuente','Idioma precio','Fecha','URL'],...cart.map(x=>[x.name,x.cardId,(languages[x.lang as Lang]||x.lang),x.variantLabel||variantNames[x.variant]||x.variant,x.price.currency,x.price.value,x.quantity,x.price.value*x.quantity,x.price.source,x.price.language==='unknown'?'No confirmado':(languages[x.price.language as Lang]||x.price.language),x.price.date,x.price.url])].map(row=>row.map(cell).join(';')).join('\r\n')}
+export function csv(cart:CartItem[]){const cell=(v:unknown)=>'"'+String(v??'').replace(/"/g,'""')+'"';return '\uFEFF'+[['Carta','ID','Idioma carta','Variante','Moneda','Precio','Cantidad','Subtotal','Fuente','Idioma precio','Fecha','URL'],...cart.map(x=>[x.name,x.cardId,(languages[x.lang as Lang]||x.lang),x.variantLabel||variantNames[x.variant]||x.variant,x.price.currency,x.price.value,x.quantity,x.price.value*x.quantity,x.price.source,x.price.language==='unknown'?(x.price.reference==='general'?'Sin desglose por idioma':'No confirmado'):(languages[x.price.language as Lang]||x.price.language),x.price.date,x.price.url])].map(row=>row.map(cell).join(';')).join('\r\n')}
 
 export function isAllowedPrice(p:Price){
- return p.language!=='unknown'&&typeof p.language==='string'&&p.language.trim()!==''&&Number.isFinite(p.value)&&p.value>0&&((p.source==='TCGplayer'||p.source==='TCGplayer · TCGdex')&&p.currency==='USD'||p.source==='TCGmatch'&&p.currency==='CLP');
+ const international=(p.source==='TCGplayer'||p.source==='TCGplayer · TCGdex')&&p.currency==='USD',local=p.source==='TCGmatch'&&p.currency==='CLP';
+ if(!Number.isFinite(p.value)||p.value<=0||(!international&&!local)||typeof p.language!=='string'||!p.language.trim())return false;
+ if(p.language!=='unknown')return p.reference!=='general';
+ // Only general references explicitly verified by a quote adapter are eligible.
+ // Older unknown-language cart entries remain excluded.
+ if(p.reference!=='general'||!Number.isFinite(Date.parse(p.date)))return false;
+ try{
+  const url=new URL(p.url);
+  if(url.protocol!=='https:'||url.username||url.password)return false;
+  if(international)return url.hostname==='www.tcgplayer.com'&&Number.isSafeInteger(p.productId)&&p.productId!>0&&new RegExp('^/product/'+p.productId+'(?:/|$)').test(url.pathname);
+  return (url.hostname==='tcgmatch.cl'||url.hostname==='www.tcgmatch.cl')&&/^\/producto\/catalogo\/\d+\/?$/.test(url.pathname);
+ }catch{return false}
 }
 export function allowedCart(cart:CartItem[]){return cart.filter(i=>isAllowedPrice(i.price))}

@@ -37,9 +37,20 @@ try{
   assert.ok((await row.innerText()).includes('TCGplayer · vía TCGCSV'));
   assert.ok((await row.innerText()).includes('Sin desglose por idioma'));
   assert.ok(await row.locator('a[href="https://www.tcgplayer.com/product/'+x.record.id+'"]').count());
-  assert.equal(await row.locator('button').count(),0);await overflow();
+  assert.equal(await row.locator('button').count(),1);await overflow();
   console.log(x.name, (await row.innerText()).replace(/\n/g,' | '));
+  await row.getByRole('button',{name:/Agregar al carrito · Mercado general/}).click();
+  await page.locator('.cart-item').filter({hasText:x.name}).waitFor();
+  assert.ok((await page.locator('.cart-item').filter({hasText:x.name}).innerText()).includes('Mercado general'));
+  assert.ok((await page.locator('.cart-item').filter({hasText:x.name}).innerText()).includes('Sin desglose por idioma'));
   await page.getByRole('button',{name:'Inicio',exact:true}).click();
  }
+ await page.locator('#query').fill('MEP EN 090');await page.getByRole('button',{name:'Buscar',exact:true}).first().click();
+ await page.locator('.result-card').filter({hasText:'Mega Darkrai ex'}).first().click();
+ await page.getByRole('button',{name:'Volver al inicio'}).click();
+ await page.locator('.recent-section .result-card').first().waitFor();assert.equal(await page.locator('#query').inputValue(),'');assert.equal(await page.locator('.recent-section .result-card').count(),5);
+ await page.reload();await page.getByRole('button',{name:'Carrito',exact:false}).last().click();await page.locator('.cart-item').first().waitFor();assert.equal(await page.locator('.cart-item').count(),3);
+ const dl=page.waitForEvent('download');await page.getByRole('button',{name:'Exportar CSV'}).click();const downloaded=await dl;const csvText=await readFile(await downloaded.path(),'utf8');assert.ok(csvText.includes('Sin desglose por idioma'));assert.ok(csvText.includes('Mega Darkrai ex'));
+ console.log('PASS cart persistent, CSV and fresh home with cleared search');
  console.log('PASS: 3 promotional cards, exact product references and general market, no fabricated language');
 }finally{await browser.close();server.close()}

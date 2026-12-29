@@ -32,7 +32,7 @@ export function asResult(ref:CorpusRef):CorpusResult{
 }
 const memo=new Map<string,Promise<any>>();
 async function json(url:string,optional=false,cache=true):Promise<any>{
- const run=async()=>{const r=await fetch(url,{signal:AbortSignal.timeout(12000)});if(r.status===404&&optional)return null;if(!r.ok)throw Error('HTTP '+r.status);return r.json()};
+ const run=async()=>{const r=await fetch(url,{cache:cache?'default':'no-store',signal:AbortSignal.timeout(12000)});if(r.status===404&&optional)return null;if(!r.ok)throw Error('HTTP '+r.status);return r.json()};
  if(!cache)return run();
  if(!memo.has(url))memo.set(url,run().catch(e=>{memo.delete(url);throw e}));
  return memo.get(url);
@@ -64,7 +64,7 @@ export async function searchCorpus(raw:string):Promise<{results:CorpusResult[];p
  const unique=new Map<string,CorpusResult>();for(const r of rows){const item=asResult(r);unique.set(item.id,item);}
  return {results:[...unique.values()],partial:replies.some(x=>x.status==='rejected')};
 }
-export async function recentCorpus(){const v=await json(base()+'data/corpus/recent.json');return {mode:v.mode==='observed'?'observed' as const:'released' as const,checkedAt:v.checkedAt,cards:(v.cards as (CorpusRef&{observedAt?:string})[]).slice(0,5).map(x=>({...asResult(x),releaseDate:x.date,observedAt:x.observedAt}))};}
+export async function recentCorpus(){const v=await json(base()+'data/corpus/recent.json',false,false);return {mode:v.mode==='observed'?'observed' as const:'released' as const,checkedAt:v.checkedAt,cards:(v.cards as (CorpusRef&{observedAt?:string})[]).slice(0,5).map(x=>({...asResult(x),releaseDate:x.date,observedAt:x.observedAt}))};}
 function adapt(set:RawSet,raw:RawCard):CorpusPrint{
  const ref:CorpusRef={set:set.id,id:raw.id,name:raw.name,englishName:raw.englishName||raw.name,number:raw.number?.printed||raw.number?.short||raw.id,picture:raw.picture?.front?.image||'',rarity:raw.rarity||'',date:raw.released?.date||set.released?.date||'',language:raw.language,meta:{name:set.name,englishName:set.englishName,code:set.code,printedCode:set.printedCode,era:set.era?.name,total:set.printedTotal,date:set.released?.date,language:set.language}};
  const result=asResult(ref);return {raw,ref,print:{lang:result.lang,cached:false,card:{...result,set:result.set!,image:picture(ref.picture),illustrator:raw.credit||raw.artists?.map(x=>x.name).join(', '),rarity:raw.rarity}}};
@@ -148,7 +148,7 @@ export function parseCorpusGeneralPrice(p:CorpusPrint,v:Copy,market:any,raw:unkn
  const rows=rec.values.filter(x=>normalize(x.printing).replace(/[ -]+/g,'')===normalize(expected).replace(/[ -]+/g,''));
  if(rows.length!==1)return;const value=rows[0];
  // TCGCSV does not provide SKU language. Keep this reference general.
- return quoteFor(p,v,{id:'tcgcsv:'+sku+':'+v.id,currency:'USD',value:value.market,low:value.low,high:value.high,source:'TCGplayer',url:'https://www.tcgplayer.com/product/'+sku,date:rec.date,language:'unknown',label:'Referencia general · TCGCSV · impresión '+v.name,variant:v.id,scope:'edition',productId:sku});
+ return quoteFor(p,v,{id:'tcgcsv:'+sku+':'+v.id,currency:'USD',value:value.market,low:value.low,high:value.high,source:'TCGplayer',url:'https://www.tcgplayer.com/product/'+sku,date:rec.date,language:'unknown',reference:'general',label:'Referencia general · TCGCSV · impresión '+v.name,variant:v.id,scope:'edition',productId:sku});
 }
 export type CorpusPrices={quotes:Quote[];general?:Quote;partial:boolean};
 export async function loadCorpusPrices(family:Family,copy?:Copy):Promise<CorpusPrices>{
@@ -161,7 +161,7 @@ export async function loadCorpusPrices(family:Family,copy?:Copy):Promise<CorpusP
  }));
  const found=replies.flatMap(x=>x.status==='fulfilled'?[x.value]:[]);if(replies.some(x=>x.status==='rejected'))partial=true;
  // A product mapped to more than one printing language is not a language quote.
- for(const x of found){const q=x.q;if(!q)continue;const same=found.filter(y=>byId(y.market?.cards,y.p.ref.id)?.variants?.[y.v.id]?.tcgplayer?.product===q.price.productId);if(new Set(same.map(y=>y.p.print.lang)).size===1)quotes.push(q);else if(!general)general={...q,price:{...q.price,language:'unknown',label:'Referencia sin idioma confirmado'}};}
+ for(const x of found){const q=x.q;if(!q)continue;const same=found.filter(y=>byId(y.market?.cards,y.p.ref.id)?.variants?.[y.v.id]?.tcgplayer?.product===q.price.productId);if(new Set(same.map(y=>y.p.print.lang)).size===1)quotes.push(q);else if(!general)general={...q,price:{...q.price,language:'unknown',reference:'general',label:'Referencia de mercado general'}};}
  // The older TCGCSV catalog is retained as a general fallback by exact SKU,
  // set, printed number and finish. It does not certify language.
  for(const {p,v,q,market} of found){

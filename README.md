@@ -24,5 +24,5 @@ El build incluye OCR local y service worker. El índice compacto de CardCorpus i
 - TCGmatch: prioridad para datos específicos de idioma de las capturas verificadas conservadas; conector API REST opcional, no activado de fábrica. El endpoint de precio oficial entrega una referencia general CLP, no un desglose por idioma. Ver documentación oficial: https://developers.tcgmatch.cl/docs/referencia/marketplace.
 - Frankfurter: conversión a CLP, fecha del cambio visible y último cambio válido de respaldo.
 - No TCGlite, PriceCharting ni Cardmarket en las cotizaciones mostradas. No hay datos inventados ni precios asignados a cartas similares.
-- Sin compra real ni pagos: carrito de valorización, persistente en el dispositivo, exportable a CSV.
+- Sin compra real ni pagos: carrito de valorización, persistente en el dispositivo, exportable a CSV. Admite referencias verificadas de mercado general con idioma no desglosado. Volver al inicio desde la ficha refresca las novedades y limpia la búsqueda, sin borrar el carrito.
 - PWA conserva el shell sin conexión; datos e imágenes no consultados requieren Internet.
