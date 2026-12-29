@@ -15,7 +15,7 @@ npm test
 npm run build
 npm run preview
 ```
-El build incluye OCR local y service worker. El índice compacto de CardCorpus incluido permite búsqueda inmediata; GitHub Actions actualiza diariamente. `node scripts/sync-cardcorpus.mjs` actualiza la metadata, respetando la última descarga si falla una fuente. Las cotizaciones se consultan bajo demanda, no por cada tecla ni al cargar el home.
+El build incluye OCR local y service worker. En Inicio y Buscar, Escanear carta abre la cámara y analiza automáticamente fotogramas estables, mientras que Subir foto abre el selector de imágenes e inicia la lectura. Se analiza la imagen completa y zonas superpuestas, sin marco de recorte obligatorio ni botón de captura. Si existe ambigüedad, se muestran coincidencias o se permite corregir el código. El índice compacto de CardCorpus incluido permite búsqueda inmediata; GitHub Actions actualiza diariamente. `node scripts/sync-cardcorpus.mjs` actualiza la metadata, respetando la última descarga si falla una fuente. Las cotizaciones se consultan bajo demanda, no por cada tecla ni al cargar el home.
 
 ## Fuentes y límites
 - CardCorpus, datos CC BY 4.0: https://github.com/cardcorpus/pokemon-card-dataset. Índice transformado y compactado. Las imágenes se refieren a su CDN; ilustraciones y marcas pertenecen a sus titulares.
