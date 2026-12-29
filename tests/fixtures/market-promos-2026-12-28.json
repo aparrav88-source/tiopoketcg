@@ -1,0 +1,113 @@
+{
+  "source": "TCGCSV 3/24451 products and prices, CardCorpus marketplaces and deployed reference date",
+  "cards": [
+    {
+      "number": "089",
+      "name": "Mega Zeraora ex",
+      "mapping": {
+        "tcgplayer": [
+          710754
+        ],
+        "cardmarket": [
+          903672
+        ],
+        "variants": {
+          "holo": {
+            "cardmarket": {
+              "product": 903672
+            }
+          }
+        }
+      },
+      "record": {
+        "id": 710754,
+        "number": "089",
+        "name": "Mega Zeraora ex - 089",
+        "groupId": 24451,
+        "setName": "ME: Mega Evolution Promo",
+        "setCode": "MEP",
+        "date": "2026-12-28T20:05:28.000Z",
+        "values": [
+          {
+            "printing": "Holofoil",
+            "market": 1.43,
+            "low": 0.75,
+            "high": 6.75
+          }
+        ]
+      }
+    },
+    {
+      "number": "090",
+      "name": "Mega Darkrai ex",
+      "mapping": {
+        "tcgplayer": [
+          710756
+        ],
+        "cardmarket": [
+          903676
+        ],
+        "variants": {
+          "holo": {
+            "cardmarket": {
+              "product": 903676
+            }
+          }
+        }
+      },
+      "record": {
+        "id": 710756,
+        "number": "090",
+        "name": "Mega Darkrai ex - 090",
+        "groupId": 24451,
+        "setName": "ME: Mega Evolution Promo",
+        "setCode": "MEP",
+        "date": "2026-12-28T20:05:28.000Z",
+        "values": [
+          {
+            "printing": "Holofoil",
+            "market": 0.96,
+            "low": 0.63,
+            "high": 7.0
+          }
+        ]
+      }
+    },
+    {
+      "number": "091",
+      "name": "Mega Dragonite ex",
+      "mapping": {
+        "tcgplayer": [
+          710757
+        ],
+        "cardmarket": [
+          903681
+        ],
+        "variants": {
+          "holo": {
+            "cardmarket": {
+              "product": 903681
+            }
+          }
+        }
+      },
+      "record": {
+        "id": 710757,
+        "number": "091",
+        "name": "Mega Dragonite ex - 091",
+        "groupId": 24451,
+        "setName": "ME: Mega Evolution Promo",
+        "setCode": "MEP",
+        "date": "2026-12-28T20:05:28.000Z",
+        "values": [
+          {
+            "printing": "Holofoil",
+            "market": 2.92,
+            "low": 1.7,
+            "high": 9.22
+          }
+        ]
+      }
+    }
+  ]
+}

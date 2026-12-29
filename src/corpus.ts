@@ -123,6 +123,33 @@ export function parseCorpusPrice(p:CorpusPrint,v:Copy,prices:any,market:any):Quo
  if(!row||!positive(row.market)||!Number.isSafeInteger(mapping?.product)||mapping.product<1)return;
  return quoteFor(p,v,{id:'corpus:'+mapping.product+':'+v.id,currency:'USD',value:row.market,low:positive(row.low)?row.low:undefined,high:positive(row.high)?row.high:undefined,source:'TCGplayer',url:'https://www.tcgplayer.com/product/'+mapping.product,date:prices.tcgplayer.updated||prices.tcgplayer.day,language:p.print.lang,label:'TCGplayer · vía CardCorpus · impresión '+v.name,variant:v.id,scope:'edition',productId:mapping.product});
 }
+// TCGplayer commonly appends the collector number to its product title.
+// Remove only a verified collector-number suffix, never arbitrary descriptors.
+export function matchesProductTitle(title:string,englishName:string,number:string){
+ if(normalize(title)===normalize(englishName))return true;
+ const m=title.match(/^(.+?)\s+[-–—]\s+([A-Z]*\d+[A-Z]*(?:\s*\/\s*[A-Z]*\d+[A-Z]*)?)$/i);
+ if(!m||normalize(m[1])!==normalize(englishName))return false;
+ const suffix=numberKey(m[2]),printed=numberKey(number);
+ return suffix.includes('/')?suffix===printed:suffix===printed.split('/')[0];
+}
+function fallbackProduct(p:CorpusPrint,v:Copy,market:any){
+ if(market?.set!==p.ref.set||!validCopies(p).some(c=>c.id===v.id))return;
+ const row=byId(market.cards,p.ref.id),mapped=row?.variants?.[v.id]?.tcgplayer;
+ const sku=mapped?.product||(validCopies(p).length===1&&row?.tcgplayer?.length===1?row.tcgplayer[0]:undefined);
+ if(!Number.isSafeInteger(sku)||sku<1)return;
+ return {sku:sku as number,mapped};
+}
+export function parseCorpusGeneralPrice(p:CorpusPrint,v:Copy,market:any,raw:unknown):Quote|undefined{
+ const product=fallbackProduct(p,v,market);if(!product)return;
+ const {sku,mapped}=product,rec=parseGlobalRecord(raw,sku);
+ if(!rec||!matchesProductTitle(rec.name,p.ref.englishName,rec.number)||!p.ref.meta.code||normalize(rec.setCode)!==normalize(p.ref.meta.code)||numberKey(rec.number)!==numberKey(p.ref.number))return;
+ const expected=mapped?.subtype||({holo:'holofoil',non_holo:'normal',reverse_holo:'reverse-holofoil'} as Record<string,string>)[v.finish||''];
+ if(!expected)return;
+ const rows=rec.values.filter(x=>normalize(x.printing).replace(/[ -]+/g,'')===normalize(expected).replace(/[ -]+/g,''));
+ if(rows.length!==1)return;const value=rows[0];
+ // TCGCSV does not provide SKU language. Keep this reference general.
+ return quoteFor(p,v,{id:'tcgcsv:'+sku+':'+v.id,currency:'USD',value:value.market,low:value.low,high:value.high,source:'TCGplayer',url:'https://www.tcgplayer.com/product/'+sku,date:rec.date,language:'unknown',label:'Referencia general · TCGCSV · impresión '+v.name,variant:v.id,scope:'edition',productId:sku});
+}
 export type CorpusPrices={quotes:Quote[];general?:Quote;partial:boolean};
 export async function loadCorpusPrices(family:Family,copy?:Copy):Promise<CorpusPrices>{
  let partial=family.partial;const quotes:Quote[]=[];const national:Quote[]=[];let general:Quote|undefined;
@@ -139,17 +166,10 @@ export async function loadCorpusPrices(family:Family,copy?:Copy):Promise<CorpusP
  // set, printed number and finish. It does not certify language.
  for(const {p,v,q,market} of found){
   if(q||general||p.print.lang==='ja')continue;
-  const row=byId(market?.cards,p.ref.id),mapped=row?.variants?.[v.id]?.tcgplayer;
-  const sku=mapped?.product||(validCopies(p).length===1&&row?.tcgplayer?.length===1?row.tcgplayer[0]:undefined);
-  if(!Number.isSafeInteger(sku)||sku<1)continue;
+  const product=fallbackProduct(p,v,market);if(!product)continue;
   try{
-   const bucket=await json(base()+'data/tcgplayer/'+bucketOf(sku)+'.json',true);
-   const rec=parseGlobalRecord(bucket?.rows?.[sku],sku);if(!rec||normalize(rec.name)!==normalize(p.ref.englishName)||normalize(rec.setCode)!==normalize(p.ref.meta.code||'')||numberKey(rec.number)!==numberKey(p.ref.number))continue;
-   const sub=mapped?.subtype;const expected=sub||({holo:'holofoil',non_holo:'normal',reverse_holo:'reverse-holofoil'} as Record<string,string>)[v.finish||''];
-   if(!expected)continue;
-   const rows=rec.values.filter(x=>normalize(x.printing).replace(/[ -]+/g,'')===normalize(expected).replace(/[ -]+/g,''));
-   if(rows.length!==1)continue;const value=rows[0];
-   general=quoteFor(p,v,{id:'tcgcsv:'+sku+':'+v.id,currency:'USD',value:value.market,low:value.low,high:value.high,source:'TCGplayer',url:'https://www.tcgplayer.com/product/'+sku,date:rec.date,language:'unknown',label:'Referencia general · TCGCSV · impresión '+v.name,variant:v.id,scope:'edition',productId:sku});
+   const bucket=await json(base()+'data/tcgplayer/'+bucketOf(product.sku)+'.json',true);
+   general=parseCorpusGeneralPrice(p,v,market,bucket?.rows?.[product.sku])||general;
   }catch{/* No reference if the exact backup record is unavailable */}
  }
  // Reuse previously verified public TCGmatch snapshots only (no scraping here).
